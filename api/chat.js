@@ -8,6 +8,8 @@ export default async function handler(req, res) {
     return res.status(200).json({ reply: "خطأ: مفتاح GEMINI_API_KEY غير مضاف في Vercel." });
   }
 
+  const sheetWebhookUrl = process.env.SHEETS_WEBHOOK_URL || "PASTE_YOUR_WEB_APP_URL_HERE";
+
   try {
     const { message } = req.body || {};
     if (!message) {
@@ -15,6 +17,7 @@ export default async function handler(req, res) {
     }
 
     const models = ["gemini-3.8-flash", "gemini-2.5-flash"];
+    let reply = "";
 
     for (const model of models) {
       for (let attempt = 0; attempt < 2; attempt++) {
@@ -39,10 +42,11 @@ export default async function handler(req, res) {
         );
 
         const data = await response.json();
-        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
 
-        if (response.ok && reply) {
-          return res.status(200).json({ reply });
+        if (response.ok && candidateText) {
+          reply = candidateText;
+          break;
         }
 
         const lastError = data?.error?.message || "";
@@ -54,11 +58,33 @@ export default async function handler(req, res) {
         if (!isBusy) break;
         await new Promise((r) => setTimeout(r, 1200 * (attempt + 1)));
       }
+      if (reply) break;
     }
 
-    return res.status(200).json({
-      reply: "الخدمة مضغوطة مؤقتاً، يرجى المحاولة بعد ثوانٍ."
-    });
+    if (!reply) {
+      reply = "الخدمة مضغوطة مؤقتاً، يرجى المحاولة بعد ثوانٍ.";
+    }
+
+    // إرسال السجل تلقائياً إلى Google Sheets (موظف العمليات)
+    if (sheetWebhookUrl && !sheetWebhookUrl.includes("PASTE_YOUR_WEB_APP_URL_HERE")) {
+      try {
+        await fetch(sheetWebhookUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message,
+            reply,
+            country: "",
+            product: "",
+            status: "Logged from Site"
+          })
+        });
+      } catch (sheetErr) {
+        // لا نوقف رد العميل إذا تأخر الجدول
+      }
+    }
+
+    return res.status(200).json({ reply });
   } catch (err) {
     return res.status(200).json({ reply: "خطأ في الخادم: " + err.message });
   }

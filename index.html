@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>وساطة وتصدير الحاصلات الزراعية</title>
+  <title>بوابة التصدير والوساطة التجارية</title>
   <style>
     body {
       font-family: Tahoma, Arial, sans-serif;
@@ -14,22 +14,29 @@
     header {
       background: #14532d;
       color: #fff;
-      padding: 36px 20px;
+      padding: 32px 20px;
       text-align: center;
     }
     .container {
       max-width: 820px;
-      margin: 30px auto;
+      margin: 24px auto;
       padding: 0 16px;
+      display: grid;
+      gap: 20px;
     }
-    .chat-box {
+    .card {
       background: #fff;
       border-radius: 12px;
       box-shadow: 0 4px 18px rgba(0,0,0,0.08);
       padding: 20px;
     }
+    h2 {
+      margin-top: 0;
+      font-size: 18px;
+      color: #14532d;
+    }
     .messages {
-      height: 360px;
+      height: 300px;
       overflow-y: auto;
       border: 1px solid #e5e7eb;
       border-radius: 8px;
@@ -58,11 +65,21 @@
       gap: 10px;
     }
     input {
-      flex: 1;
-      padding: 12px;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 11px 12px;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
-      font-size: 15px;
+      font-size: 14px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
     }
     button {
       padding: 12px 22px;
@@ -73,19 +90,25 @@
       font-size: 15px;
       cursor: pointer;
     }
-    button:hover {
-      background: #166534;
+    button:hover { background: #166534; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .status {
+      margin-top: 10px;
+      font-size: 14px;
+      color: #166534;
     }
   </style>
 </head>
 <body>
   <header>
     <h1>بوابة التصدير والوساطة التجارية</h1>
-    <p>تحدث مباشرة مع موظف المبيعات الذكي لطلبات الفواكه والخضروات المصرية</p>
+    <p>تصدير الفواكه والخضروات المصرية — تحدث مع موظف المبيعات الذكي أو اطلب عرض سعر مباشر</p>
   </header>
 
   <div class="container">
-    <div class="chat-box">
+    <!-- قسم الشات بوت -->
+    <div class="card">
+      <h2>1) تحدث مع موظف المبيعات الذكي</h2>
       <div id="messages" class="messages">
         <div class="msg bot">أهلاً بك! أنا موظف المبيعات الذكي. ما المنتج أو الكمية المطلوبة، ومن أي دولة تتواصل معنا؟</div>
       </div>
@@ -93,6 +116,24 @@
         <input id="input" type="text" placeholder="اكتب رسالتك هنا..." />
         <button id="send" type="button">إرسال</button>
       </div>
+    </div>
+
+    <!-- قسم نموذج طلب عرض السعر -->
+    <div class="card">
+      <h2>2) اطلب عرض سعر رسمي (Request a Quote)</h2>
+      <form id="leadForm">
+        <div class="form-grid">
+          <input id="leadName" type="text" placeholder="الاسم / الشركة" required />
+          <input id="leadCountry" type="text" placeholder="الدولة" required />
+          <input id="leadProduct" type="text" placeholder="المنتج المطلوب (مثلاً: برتقال)" required />
+          <input id="leadQty" type="text" placeholder="الكمية (مثلاً: 20 طن)" required />
+        </div>
+        <div style="margin-bottom: 12px;">
+          <input id="leadContact" type="text" placeholder="رقم الواتساب أو البريد الإلكتروني" required />
+        </div>
+        <button id="leadSubmit" type="submit">إرسال الطلب</button>
+        <div id="leadStatus" class="status"></div>
+      </form>
     </div>
   </div>
 
@@ -107,6 +148,7 @@
       div.textContent = text;
       messagesEl.appendChild(div);
       messagesEl.scrollTop = messagesEl.scrollHeight;
+      return div;
     }
 
     async function sendMessage() {
@@ -115,6 +157,7 @@
       addMessage(text, "user");
       inputEl.value = "";
       sendBtn.disabled = true;
+      const loadingMsg = addMessage("جاري الكتابة...", "bot");
 
       try {
         const res = await fetch("/api/chat", {
@@ -123,9 +166,9 @@
           body: JSON.stringify({ message: text })
         });
         const data = await res.json();
-        addMessage(data.reply || "حدث خطأ أثناء جلب الرد.", "bot");
+        loadingMsg.textContent = data.reply || "حدث خطأ أثناء جلب الرد.";
       } catch (e) {
-        addMessage("تعذر الاتصال بالخادم حالياً.", "bot");
+        loadingMsg.textContent = "تعذر الاتصال بالخادم حالياً.";
       } finally {
         sendBtn.disabled = false;
         inputEl.focus();
@@ -135,6 +178,42 @@
     sendBtn.addEventListener("click", sendMessage);
     inputEl.addEventListener("keydown", (e) => {
       if (e.key === "Enter") sendMessage();
+    });
+
+    // إرسال نموذج طلب عرض السعر
+    const leadForm = document.getElementById("leadForm");
+    const leadStatus = document.getElementById("leadStatus");
+    const leadSubmit = document.getElementById("leadSubmit");
+
+    leadForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      leadSubmit.disabled = true;
+      leadStatus.textContent = "جاري إرسال طلبك...";
+
+      const name = document.getElementById("leadName").value.trim();
+      const country = document.getElementById("leadCountry").value.trim();
+      const product = document.getElementById("leadProduct").value.trim();
+      const qty = document.getElementById("leadQty").value.trim();
+      const contact = document.getElementById("leadContact").value.trim();
+
+      const summary = `طلب عرض سعر جديد | الاسم: ${name} | الدولة: ${country} | المنتج: ${product} | الكمية: ${qty} | التواصل: ${contact}`;
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: summary })
+        });
+        const data = await res.json();
+        leadStatus.textContent = "تم استلام طلبك بنجاح! سيتواصل معك فريق المبيعات قريباً.";
+        leadForm.reset();
+        addMessage(summary, "user");
+        if (data.reply) addMessage(data.reply, "bot");
+      } catch (err) {
+        leadStatus.textContent = "حدث خطأ أثناء الإرسال، يرجى المحاولة مرة أخرى.";
+      } finally {
+        leadSubmit.disabled = false;
+      }
     });
   </script>
 </body>

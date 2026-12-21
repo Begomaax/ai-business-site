@@ -8,7 +8,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ reply: "خطأ: مفتاح GEMINI_API_KEY غير مضاف في Vercel." });
   }
 
-  const sheetWebhookUrl = process.env.SHEETS_WEBHOOK_URL || "PASTE_YOUR_WEB_APP_URL_HERE";
+  const sheetWebhookUrl = process.env.SHEETS_WEBHOOK_URL || "https://script.google.com/macros/s/AKfycbyop5WzkS2OG68Y4L8QpCuqBNkXMiPXAvYma9ES-1eQGMih8HqVEdjh656OTnSh_BR9UQ/exec";
 
   try {
     const { message } = req.body || {};

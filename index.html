@@ -106,7 +106,6 @@
   </header>
 
   <div class="container">
-    <!-- قسم الشات بوت -->
     <div class="card">
       <h2>1) تحدث مع موظف المبيعات الذكي</h2>
       <div id="messages" class="messages">
@@ -118,7 +117,6 @@
       </div>
     </div>
 
-    <!-- قسم نموذج طلب عرض السعر -->
     <div class="card">
       <h2>2) اطلب عرض سعر رسمي (Request a Quote)</h2>
       <form id="leadForm">
@@ -141,11 +139,16 @@
     const messagesEl = document.getElementById("messages");
     const inputEl = document.getElementById("input");
     const sendBtn = document.getElementById("send");
+    const history = [];
+
+    function cleanText(text) {
+      return (text || "").replace(/\*\*/g, "").trim();
+    }
 
     function addMessage(text, type) {
       const div = document.createElement("div");
       div.className = `msg ${type}`;
-      div.textContent = text.replace(/\*\*/g, "");
+      div.textContent = cleanText(text);
       messagesEl.appendChild(div);
       messagesEl.scrollTop = messagesEl.scrollHeight;
       return div;
@@ -155,6 +158,7 @@
       const text = inputEl.value.trim();
       if (!text) return;
       addMessage(text, "user");
+      history.push({ role: "user", text });
       inputEl.value = "";
       sendBtn.disabled = true;
       const loadingMsg = addMessage("جاري الكتابة...", "bot");
@@ -163,10 +167,15 @@
         const res = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: text })
+          body: JSON.stringify({
+            message: text,
+            history: history.slice(-6)
+          })
         });
         const data = await res.json();
-        loadingMsg.textContent = data.reply || "حدث خطأ أثناء جلب الرد.";
+        const reply = cleanText(data.reply) || "حدث خطأ أثناء جلب الرد.";
+        loadingMsg.textContent = reply;
+        history.push({ role: "assistant", text: reply });
       } catch (e) {
         loadingMsg.textContent = "تعذر الاتصال بالخادم حالياً.";
       } finally {
@@ -180,7 +189,6 @@
       if (e.key === "Enter") sendMessage();
     });
 
-    // إرسال نموذج طلب عرض السعر
     const leadForm = document.getElementById("leadForm");
     const leadStatus = document.getElementById("leadStatus");
     const leadSubmit = document.getElementById("leadSubmit");
@@ -202,13 +210,22 @@
         const res = await fetch("/api/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: summary })
+          body: JSON.stringify({
+            message: summary,
+            history: history.slice(-4),
+            lead: { name, country, product, qty, contact }
+          })
         });
         const data = await res.json();
         leadStatus.textContent = "تم استلام طلبك بنجاح! سيتواصل معك فريق المبيعات قريباً.";
         leadForm.reset();
         addMessage(summary, "user");
-        if (data.reply) addMessage(data.reply, "bot");
+        history.push({ role: "user", text: summary });
+        if (data.reply) {
+          const reply = cleanText(data.reply);
+          addMessage(reply, "bot");
+          history.push({ role: "assistant", text: reply });
+        }
       } catch (err) {
         leadStatus.textContent = "حدث خطأ أثناء الإرسال، يرجى المحاولة مرة أخرى.";
       } finally {

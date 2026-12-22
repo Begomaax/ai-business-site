@@ -103,8 +103,7 @@
     .hero {
       background:
         radial-gradient(circle at 85% 20%, rgba(200, 157, 60, 0.22), transparent 45%),
-        linear-gradient(135deg, rgba(11, 45, 34, 0.90) 0%, rgba(18, 70, 53, 0.80) 58%, rgba(26, 92, 69, 0.72) 100%),
-        url("/hero-coldchain.jpg") center / cover no-repeat;
+        linear-gradient(135deg, #0b2d22 0%, #124635 58%, #1a5c45 100%);
       color: #fff;
       padding: 68px 22px 76px;
     }
@@ -136,6 +135,576 @@
     }
     .hero p {
       margin: 0 0 26px;
-      color: rgba(255,255,255,0.88);
+      color: rgba(255,255,255,0.86);
       font-size: 17px;
       max-width: 600px;
+    }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #dfb85b);
+      color: #0e241b;
+      border: none;
+      padding: 13px 24px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 15px;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-ghost {
+      background: transparent;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.35);
+      padding: 13px 22px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 15px;
+      text-decoration: none;
+    }
+    .hero-card {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: var(--radius);
+      padding: 24px;
+      backdrop-filter: blur(8px);
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    .stat {
+      background: rgba(0,0,0,0.2);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .stat strong {
+      display: block;
+      font-size: 24px;
+      color: #f4d68a;
+      font-weight: 800;
+    }
+    .stat span { font-size: 13px; color: rgba(255,255,255,0.82); }
+
+    /* Sections */
+    section { padding: 56px 22px; }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 26px;
+      flex-wrap: wrap;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 28px;
+      color: var(--brand);
+      font-weight: 800;
+    }
+    .section-head p { margin: 4px 0 0; color: var(--muted); }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+    .product {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--brand-2);
+      background: #eaf5ef;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      width: fit-content;
+    }
+    .product h3 { margin: 0 0 8px; font-size: 19px; color: var(--ink); }
+    .product p { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+    .meta { font-size: 12.5px; color: var(--brand); font-weight: 700; }
+
+    /* Workspace (Chat + RFQ) */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      color: var(--brand);
+      font-weight: 800;
+    }
+    .card-sub {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .messages {
+      height: 350px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      background: #f9fbfa;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .msg {
+      padding: 11px 15px;
+      border-radius: 14px;
+      max-width: 86%;
+      font-size: 14.5px;
+      white-space: pre-wrap;
+    }
+    .msg.user {
+      background: var(--brand);
+      color: #fff;
+      align-self: flex-start;
+    }
+    .msg.bot {
+      background: #edf2ef;
+      color: var(--ink);
+      align-self: flex-end;
+      border: 1px solid #dce5df;
+    }
+    .input-row { display: flex; gap: 10px; }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #cbd7d0;
+      border-radius: 11px;
+      font-size: 14.5px;
+      font-family: inherit;
+      background: #fff;
+    }
+    input:focus {
+      outline: none;
+      border-color: var(--brand-2);
+      box-shadow: 0 0 0 3px rgba(28, 107, 79, 0.14);
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    button.submit-btn {
+      width: 100%;
+      padding: 13px 20px;
+      border: none;
+      border-radius: 12px;
+      background: var(--brand);
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    button.submit-btn:hover { background: var(--brand-2); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .status {
+      margin-top: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--brand-2);
+      min-height: 20px;
+    }
+
+    /* Trust Strip */
+    .trust {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 10px;
+    }
+    .trust-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .trust-box strong { color: var(--brand); display: block; margin-bottom: 4px; }
+    .trust-box span { color: var(--muted); font-size: 14px; }
+
+    footer {
+      background: #0b231a;
+      color: rgba(255,255,255,0.78);
+      text-align: center;
+      padding: 26px 20px;
+      font-size: 13.5px;
+      margin-top: 36px;
+    }
+
+    @media (max-width: 980px) {
+      .hero-grid, .workspace { grid-template-columns: 1fr; }
+      .products-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .products-grid, .form-grid, .trust { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="nav-wrap">
+    <nav class="nav">
+      <a class="brand" href="#">
+        <span class="brand-badge">NH</span>
+        <span data-i18n="brandName">NileHarvest Global</span>
+      </a>
+      <div class="nav-links">
+        <a href="#commodities" data-i18n="navCommodities">المحاصيل</a>
+        <a href="#desk" data-i18n="navDesk">المكتب الذكي</a>
+        <a href="#rfq" data-i18n="navRfq">طلب عرض سعر</a>
+        <button id="langToggle" class="lang-btn" type="button">EN</button>
+      </div>
+    </nav>
+  </div>
+
+  <header class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="eyebrow" data-i18n="eyebrow">تصدير مباشر من محطات التعبئة المصرية</div>
+        <h1 data-i18n="heroTitle">حاصلات زراعية مصرية بمعايير تصدير دولية</h1>
+        <p data-i18n="heroDesc">
+          نربط المستوردين في الخليج وأوروبا وشمال أفريقيا بمحطات فرز وتعبئة معتمدة، مع تسعير FOB وCIF وتوثيق كامل للشحنات.
+        </p>
+        <div class="hero-actions">
+          <a class="btn-primary" href="#rfq" data-i18n="ctaQuote">اطلب عرض سعر (RFQ)</a>
+          <a class="btn-ghost" href="#desk" data-i18n="ctaChat">تحدث مع مستشار التصدير</a>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <div class="stats">
+          <div class="stat">
+            <strong>FOB / CIF</strong>
+            <span data-i18n="statTerms">شروط شحن مرنة</span>
+          </div>
+          <div class="stat">
+            <strong>24/7 AI</strong>
+            <span data-i18n="statDesk">استقبال فوري للطلبات</span>
+          </div>
+          <div class="stat">
+            <strong>GCC • EU • NA</strong>
+            <span data-i18n="statMarkets">أسواق التصدير الرئيسية</span>
+          </div>
+          <div class="stat">
+            <strong>QC Verified</strong>
+            <span data-i18n="statQc">فرز وتبريد مطابق</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section id="commodities">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2 data-i18n="commTitle">المحاصيل التصديرية الرئيسية</h2>
+          <p data-i18n="commSub">أصناف مختارة للتوريد المنتظم والتعاقدات الموسمية</p>
+        </div>
+      </div>
+      <div class="products-grid">
+        <article class="product">
+          <div>
+            <span class="tag" data-i18n="tagCitrus">موالح</span>
+            <h3 data-i18n="p1Title">برتقال فالنسيا ونصرة</h3>
+            <p data-i18n="p1Desc">فرز إلكتروني وتعبئة كراتين تصدير أو صناديق بلاستيك حسب متطلبات السوق.</p>
+          </div>
+          <div class="meta">20–24 MT / 40ft Reefer</div>
+        </article>
+        <article class="product">
+          <div>
+            <span class="tag" data-i18n="tagVeg">خضروات</span>
+            <h3 data-i18n="p2Title">بطاطس تصنيعية ومائدة</h3>
+            <p data-i18n="p2Desc">أصناف مناسبة للشيبس والفرايز والأسواق الطازجة بنسب نشا ومادة جافة دقيقة.</p>
+          </div>
+          <div class="meta">25 MT / Container</div>
+        </article>
+        <article class="product">
+          <div>
+            <span class="tag" data-i18n="tagBerry">فواكه</span>
+            <h3 data-i18n="p3Title">فراولة طازجة ومجمدة</h3>
+            <p data-i18n="p3Desc">تجميد IQF أو عبوات شحن جوي ومبرد مع الحفاظ على القوام واللون.</p>
+          </div>
+          <div class="meta">Air &amp; Sea Freight</div>
+        </article>
+        <article class="product">
+          <div>
+            <span class="tag" data-i18n="tagGrape">موسمي</span>
+            <h3 data-i18n="p4Title">عنب ورمان تصديري</h3>
+            <p data-i18n="p4Desc">تغليف صحي ومواصفات مطابقة لمتطلبات سلاسل التجزئة والمستوردين.</p>
+          </div>
+          <div class="meta">Custom Palletization</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="desk">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2 data-i18n="deskTitle">مكتب المبيعات والطلبات الدولي</h2>
+          <p data-i18n="deskSub">استفسر عن التوافر والمواصفات أو أرسل طلب عرض سعر رسمي يُسجّل فوراً</p>
+        </div>
+      </div>
+
+      <div class="workspace">
+        <div class="card">
+          <h3 data-i18n="chatTitle">مستشار التصدير الذكي</h3>
+          <p class="card-sub" data-i18n="chatSub">يتذكر سياق محادثتك ويرد بالعربية أو الإنجليزية.</p>
+          <div id="messages" class="messages">
+            <div class="msg bot" data-i18n="welcomeMsg">أهلاً بك في NileHarvest Global. أي محصول أو كمية تبحث عنها، وما ميناء الوصول؟</div>
+          </div>
+          <div class="input-row">
+            <input id="input" type="text" placeholder="اكتب رسالتك أو استفسارك..." />
+            <button id="send" class="btn-primary" type="button" data-i18n="sendBtn">إرسال</button>
+          </div>
+        </div>
+
+        <div id="rfq" class="card">
+          <h3 data-i18n="rfqTitle">طلب عرض سعر رسمي (RFQ)</h3>
+          <p class="card-sub" data-i18n="rfqSub">سجّل بيانات الشحنة ليتم تجهيز العرض والتواصل المباشر.</p>
+          <form id="leadForm">
+            <div class="form-grid">
+              <input id="leadName" type="text" placeholder="الاسم / الشركة" required />
+              <input id="leadCountry" type="text" placeholder="الدولة / ميناء الوصول" required />
+              <input id="leadProduct" type="text" placeholder="المحصول (مثال: بطاطس شيبس)" required />
+              <input id="leadQty" type="text" placeholder="الكمية (مثال: 50 طن)" required />
+            </div>
+            <div style="margin-bottom: 12px;">
+              <input id="leadContact" type="text" placeholder="واتساب أو البريد الإلكتروني" required />
+            </div>
+            <button id="leadSubmit" class="submit-btn" type="submit" data-i18n="rfqBtn">إرسال طلب العرض</button>
+            <div id="leadStatus" class="status"></div>
+          </form>
+        </div>
+      </div>
+
+      <div class="trust">
+        <div class="trust-box">
+          <strong data-i18n="t1Title">تتبع منظم للطلبات</strong>
+          <span data-i18n="t1Desc">كل استفسار وطلب عرض سعر يُسجّل تلقائياً للمراجعة والمتابعة.</span>
+        </div>
+        <div class="trust-box">
+          <strong data-i18n="t2Title">مطابقة المواصفات</strong>
+          <span data-i18n="t2Desc">توضيح الأصناف، الأحجام، والتعبئة قبل تأكيد التعاقد.</span>
+        </div>
+        <div class="trust-box">
+          <strong data-i18n="t3Title">تواصل مباشر وسريع</strong>
+          <span data-i18n="t3Desc">التركيز على المشترين الجادين بعروض واضحة وقابلة للتنفيذ.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container" data-i18n="footerText">
+      NileHarvest Global — بوابة الوساطة وتصدير الحاصلات الزراعية المصرية
+    </div>
+  </footer>
+
+  <script>
+    const i18n = {
+      ar: {
+        dir: "rtl", lang: "ar", toggle: "EN",
+        brandName: "NileHarvest Global",
+        navCommodities: "المحاصيل", navDesk: "المكتب الذكي", navRfq: "طلب عرض سعر",
+        eyebrow: "تصدير مباشر من محطات التعبئة المصرية",
+        heroTitle: "حاصلات زراعية مصرية بمعايير تصدير دولية",
+        heroDesc: "نربط المستوردين في الخليج وأوروبا وشمال أفريقيا بمحطات فرز وتعبئة معتمدة، مع تسعير FOB وCIF وتوثيق كامل للشحنات.",
+        ctaQuote: "اطلب عرض سعر (RFQ)", ctaChat: "تحدث مع مستشار التصدير",
+        statTerms: "شروط شحن مرنة", statDesk: "استقبال فوري للطلبات", statMarkets: "أسواق التصدير الرئيسية", statQc: "فرز وتبريد مطابق",
+        commTitle: "المحاصيل التصديرية الرئيسية", commSub: "أصناف مختارة للتوريد المنتظم والتعاقدات الموسمية",
+        tagCitrus: "موالح", p1Title: "برتقال فالنسيا ونصرة", p1Desc: "فرز إلكتروني وتعبئة كراتين تصدير أو صناديق بلاستيك حسب متطلبات السوق.",
+        tagVeg: "خضروات", p2Title: "بطاطس تصنيعية ومائدة", p2Desc: "أصناف مناسبة للشيبس والفرايز والأسواق الطازجة بنسب نشا ومادة جافة دقيقة.",
+        tagBerry: "فواكه", p3Title: "فراولة طازجة ومجمدة", p3Desc: "تجميد IQF أو عبوات شحن جوي ومبرد مع الحفاظ على القوام واللون.",
+        tagGrape: "موسمي", p4Title: "عنب ورمان تصديري", p4Desc: "تغليف صحي ومواصفات مطابقة لمتطلبات سلاسل التجزئة والمستوردين.",
+        deskTitle: "مكتب المبيعات والطلبات الدولي", deskSub: "استفسر عن التوافر والمواصفات أو أرسل طلب عرض سعر رسمي يُسجّل فوراً",
+        chatTitle: "مستشار التصدير الذكي", chatSub: "يتذكر سياق محادثتك ويرد بالعربية أو الإنجليزية.",
+        welcomeMsg: "أهلاً بك في NileHarvest Global. أي محصول أو كمية تبحث عنها، وما ميناء الوصول؟",
+        sendBtn: "إرسال", inputPh: "اكتب رسالتك أو استفسارك...",
+        rfqTitle: "طلب عرض سعر رسمي (RFQ)", rfqSub: "سجّل بيانات الشحنة ليتم تجهيز العرض والتواصل المباشر.",
+        namePh: "الاسم / الشركة", countryPh: "الدولة / ميناء الوصول", productPh: "المحصول (مثال: بطاطس شيبس)",
+        qtyPh: "الكمية (مثال: 50 طن)", contactPh: "واتساب أو البريد الإلكتروني", rfqBtn: "إرسال طلب العرض",
+        t1Title: "تتبع منظم للطلبات", t1Desc: "كل استفسار وطلب عرض سعر يُسجّل تلقائياً للمراجعة والمتابعة.",
+        t2Title: "مطابقة المواصفات", t2Desc: "توضيح الأصناف، الأحجام، والتعبئة قبل تأكيد التعاقد.",
+        t3Title: "تواصل مباشر وسريع", t3Desc: "التركيز على المشترين الجادين بعروض واضحة وقابلة للتنفيذ.",
+        footerText: "NileHarvest Global — بوابة الوساطة وتصدير الحاصلات الزراعية المصرية",
+        rfqOk: "تم استلام طلبك بنجاح! سيتواصل معك فريق التصدير قريباً."
+      },
+      en: {
+        dir: "ltr", lang: "en", toggle: "عربي",
+        brandName: "NileHarvest Global",
+        navCommodities: "Commodities", navDesk: "Export Desk", navRfq: "Request Quote",
+        eyebrow: "Direct Sourcing from Egyptian Packing Houses",
+        heroTitle: "Egyptian Agricultural Produce Built for Global Trade",
+        heroDesc: "Connecting importers across GCC, Europe, and North Africa with export-grade packing stations, FOB/CIF terms, and full shipment documentation.",
+        ctaQuote: "Request a Quote (RFQ)", ctaChat: "Chat with Export Advisor",
+        statTerms: "Flexible Trade Terms", statDesk: "Instant Inquiry Intake", statMarkets: "Core Export Corridors", statQc: "Cold-Chain Verified",
+        commTitle: "Core Export Commodities", commSub: "Selected produce lines for recurring supply and seasonal contracts",
+        tagCitrus: "Citrus", p1Title: "Valencia & Navel Oranges", p1Desc: "Optical sorting and export cartons or crates tailored to destination specs.",
+        tagVeg: "Vegetables", p2Title: "Processing & Table Potatoes", p2Desc: "Chipping, frying, and fresh-market varieties with calibrated dry-matter specs.",
+        tagBerry: "Berries", p3Title: "Fresh & IQF Strawberries", p3Desc: "IQF freezing or chilled/air packs preserving texture, Brix, and color.",
+        tagGrape: "Seasonal", p4Title: "Export Grapes & Pomegranates", p4Desc: "Retail-ready packaging aligned with international buyer standards.",
+        deskTitle: "International Sales & RFQ Desk", deskSub: "Check availability and specs or submit a formal RFQ logged automatically",
+        chatTitle: "AI Export Advisor", chatSub: "Maintains conversation context and replies in Arabic or English.",
+        welcomeMsg: "Welcome to NileHarvest Global. Which commodity, volume, and destination port are you sourcing?",
+        sendBtn: "Send", inputPh: "Type your message or inquiry...",
+        rfqTitle: "Request for Quotation (RFQ)", rfqSub: "Submit shipment details for pricing and direct follow-up.",
+        namePh: "Name / Company", countryPh: "Country / Destination Port", productPh: "Commodity (e.g. Chipping Potatoes)",
+        qtyPh: "Quantity (e.g. 50 MT)", contactPh: "WhatsApp or Email", rfqBtn: "Submit RFQ",
+        t1Title: "Structured Lead Logging", t1Desc: "Every chat and RFQ is automatically recorded for team review.",
+        t2Title: "Spec Alignment", t2Desc: "Clear varieties, calibers, and packaging before contract lock.",
+        t3Title: "Fast Commercial Follow-Up", t3Desc: "Focused on serious buyers with actionable quotations.",
+        footerText: "NileHarvest Global — Egyptian Agricultural Brokerage & Export Portal",
+        rfqOk: "Your RFQ has been received. Our export desk will follow up shortly."
+      }
+    };
+
+    let currentLang = "ar";
+    const messagesEl = document.getElementById("messages");
+    const inputEl = document.getElementById("input");
+    const sendBtn = document.getElementById("send");
+    const history = [];
+
+    function applyLang(lang) {
+      currentLang = lang;
+      const d = i18n[lang];
+      document.documentElement.dir = d.dir;
+      document.documentElement.lang = d.lang;
+      document.getElementById("langToggle").textContent = d.toggle;
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (d[key]) el.textContent = d[key];
+      });
+      inputEl.placeholder = d.inputPh;
+      document.getElementById("leadName").placeholder = d.namePh;
+      document.getElementById("leadCountry").placeholder = d.countryPh;
+      document.getElementById("leadProduct").placeholder = d.productPh;
+      document.getElementById("leadQty").placeholder = d.qtyPh;
+      document.getElementById("leadContact").placeholder = d.contactPh;
+    }
+
+    document.getElementById("langToggle").addEventListener("click", () => {
+      applyLang(currentLang === "ar" ? "en" : "ar");
+    });
+
+    function cleanText(text) {
+      return (text || "").replace(/\*\*/g, "").trim();
+    }
+
+    function addMessage(text, type) {
+      const div = document.createElement("div");
+      div.className = `msg ${type}`;
+      div.textContent = cleanText(text);
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+      return div;
+    }
+
+    async function sendMessage() {
+      const text = inputEl.value.trim();
+      if (!text) return;
+      addMessage(text, "user");
+      history.push({ role: "user", text });
+      inputEl.value = "";
+      sendBtn.disabled = true;
+      const loadingMsg = addMessage(currentLang === "ar" ? "جاري الكتابة..." : "Typing...", "bot");
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: text, history: history.slice(-6) })
+        });
+        const data = await res.json();
+        const reply = cleanText(data.reply) || (currentLang === "ar" ? "حدث خطأ أثناء جلب الرد." : "Unable to fetch response.");
+        loadingMsg.textContent = reply;
+        history.push({ role: "assistant", text: reply });
+      } catch (e) {
+        loadingMsg.textContent = currentLang === "ar" ? "تعذر الاتصال بالخادم حالياً." : "Server connection failed.";
+      } finally {
+        sendBtn.disabled = false;
+        inputEl.focus();
+      }
+    }
+
+    sendBtn.addEventListener("click", sendMessage);
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendMessage();
+    });
+
+    const leadForm = document.getElementById("leadForm");
+    const leadStatus = document.getElementById("leadStatus");
+    const leadSubmit = document.getElementById("leadSubmit");
+
+    leadForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      leadSubmit.disabled = true;
+      leadStatus.textContent = currentLang === "ar" ? "جاري إرسال الطلب..." : "Submitting RFQ...";
+
+      const name = document.getElementById("leadName").value.trim();
+      const country = document.getElementById("leadCountry").value.trim();
+      const product = document.getElementById("leadProduct").value.trim();
+      const qty = document.getElementById("leadQty").value.trim();
+      const contact = document.getElementById("leadContact").value.trim();
+
+      const summary = `RFQ | Name: ${name} | Country: ${country} | Product: ${product} | Qty: ${qty} | Contact: ${contact}`;
+
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: summary,
+            history: history.slice(-4),
+            lead: { name, country, product, qty, contact }
+          })
+        });
+        const data = await res.json();
+        leadStatus.textContent = i18n[currentLang].rfqOk;
+        leadForm.reset();
+        addMessage(summary, "user");
+        history.push({ role: "user", text: summary });
+        if (data.reply) {
+          const reply = cleanText(data.reply);
+          addMessage(reply, "bot");
+          history.push({ role: "assistant", text: reply });
+        }
+      } catch (err) {
+        leadStatus.textContent = currentLang === "ar" ? "حدث خطأ أثناء الإرسال." : "Submission error.";
+      } finally {
+        leadSubmit.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

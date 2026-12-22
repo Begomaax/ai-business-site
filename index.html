@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NileHarvest Global | بوابة التصدير والوساطة الزراعية</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -21,7 +22,7 @@
       --radius: 18px;
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
@@ -59,3 +60,436 @@
       color: #fff;
       text-decoration: none;
       font-weight: 800;
+      font-size: 18px;
+    }
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent), #e6c46d);
+      color: var(--brand);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      color: rgba(255,255,255,0.88);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .nav-links a:hover { color: #f3d283; }
+    .lang-btn {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.28);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .hero {
+      background:
+        radial-gradient(circle at 85% 20%, rgba(200, 157, 60, 0.24), transparent 45%),
+        linear-gradient(135deg, #0b2d22 0%, #124635 58%, #1a5c45 100%);
+      color: #fff;
+      padding: 68px 22px 76px;
+    }
+    .container { max-width: 1180px; margin: 0 auto; }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr;
+      gap: 32px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #f4d68a;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0 0 14px;
+      font-size: clamp(30px, 4.4vw, 48px);
+      line-height: 1.18;
+      font-weight: 800;
+    }
+    .hero p {
+      margin: 0 0 26px;
+      color: rgba(255,255,255,0.88);
+      font-size: 17px;
+      max-width: 600px;
+    }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #dfb85b);
+      color: #0e241b;
+      border: none;
+      padding: 13px 24px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 15px;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-ghost {
+      background: transparent;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.35);
+      padding: 13px 22px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 15px;
+      text-decoration: none;
+    }
+    .hero-card {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    .stat {
+      background: rgba(0,0,0,0.24);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .stat strong {
+      display: block;
+      font-size: 24px;
+      color: #f4d68a;
+      font-weight: 800;
+    }
+    .stat span { font-size: 13px; color: rgba(255,255,255,0.84); }
+
+    section { padding: 56px 22px; }
+    .section-head { margin-bottom: 26px; }
+    .section-head h2 {
+      margin: 0;
+      font-size: 28px;
+      color: var(--brand);
+      font-weight: 800;
+    }
+    .section-head p { margin: 4px 0 0; color: var(--muted); }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+    .product {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--brand-2);
+      background: #eaf5ef;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      width: fit-content;
+    }
+    .product h3 { margin: 0 0 8px; font-size: 19px; }
+    .product p { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+    .meta { font-size: 12.5px; color: var(--brand); font-weight: 700; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+    .card h3 { margin: 0 0 6px; font-size: 20px; color: var(--brand); font-weight: 800; }
+    .card-sub { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+    .messages {
+      height: 350px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      background: #f9fbfa;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .msg {
+      padding: 11px 15px;
+      border-radius: 14px;
+      max-width: 86%;
+      font-size: 14.5px;
+      white-space: pre-wrap;
+    }
+    .msg.user { background: var(--brand); color: #fff; align-self: flex-start; }
+    .msg.bot { background: #edf2ef; color: var(--ink); align-self: flex-end; border: 1px solid #dce5df; }
+    .input-row { display: flex; gap: 10px; }
+    .input-row .btn-primary { white-space: nowrap; }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #cbd7d0;
+      border-radius: 11px;
+      font-size: 14.5px;
+      font-family: inherit;
+      background: #fff;
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    button.submit-btn {
+      width: 100%;
+      padding: 13px 20px;
+      border: none;
+      border-radius: 12px;
+      background: var(--brand);
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .status { margin-top: 10px; font-size: 14px; font-weight: 700; color: var(--brand-2); min-height: 20px; }
+
+    .trust { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 10px; }
+    .trust-box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    .trust-box strong { color: var(--brand); display: block; margin-bottom: 4px; }
+    .trust-box span { color: var(--muted); font-size: 14px; }
+
+    footer {
+      background: #0b231a;
+      color: rgba(255,255,255,0.78);
+      text-align: center;
+      padding: 26px 20px;
+      font-size: 13.5px;
+      margin-top: 36px;
+    }
+
+    @media (max-width: 980px) {
+      .hero-grid, .workspace { grid-template-columns: 1fr; }
+      .products-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .products-grid, .form-grid, .trust { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav-wrap">
+    <nav class="nav" aria-label="Main Navigation">
+      <a class="brand" href="#">
+        <span class="brand-badge">NH</span>
+        <span data-i18n="brandName">NileHarvest Global</span>
+      </a>
+      <div class="nav-links">
+        <a href="#commodities" data-i18n="navCommodities">المحاصيل</a>
+        <a href="#desk" data-i18n="navDesk">المكتب الذكي</a>
+        <a href="#rfq" data-i18n="navRfq">طلب عرض سعر</a>
+        <button id="langToggle" class="lang-btn" type="button">EN</button>
+      </div>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="eyebrow" data-i18n="eyebrow">تصدير مباشر من محطات التعبئة المصرية</div>
+        <h1 data-i18n="heroTitle">حاصلات زراعية مصرية بمعايير تصدير دولية</h1>
+        <p data-i18n="heroDesc">
+          نربط المستوردين في الخليج وأوروبا وشمال أفريقيا بمحطات فرز وتعبئة معتمدة، مع تسعير FOB وCIF وتوثيق كامل للشحنات.
+        </p>
+        <div class="hero-actions">
+          <a class="btn-primary" href="#rfq" data-i18n="ctaQuote">اطلب عرض سعر (RFQ)</a>
+          <a class="btn-ghost" href="#desk" data-i18n="ctaChat">تحدث مع مستشار التصدير</a>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <div class="stats">
+          <div class="stat"><strong>FOB / CIF</strong><span data-i18n="statTerms">شروط شحن مرنة</span></div>
+          <div class="stat"><strong>24/7 AI</strong><span data-i18n="statDesk">استقبال فوري للطلبات</span></div>
+          <div class="stat"><strong>GCC • EU • NA</strong><span data-i18n="statMarkets">أسواق التصدير الرئيسية</span></div>
+          <div class="stat"><strong>QC Verified</strong><span data-i18n="statQc">فرز وتبريد مطابق</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="commodities">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2 data-i18n="commTitle">المحاصيل التصديرية الرئيسية</h2>
+          <p data-i18n="commSub">أصناف مختارة للتوريد المنتظم والتعاقدات الموسمية</p>
+        </div>
+      </div>
+      <div class="products-grid">
+        <article class="product">
+          <div>
+            <span class="tag" data-i18n="tagCitrus">موالح</span>
+            <h3 data-i18n="p1Title">برتقال فالنسيا ونصرة</h3>
+            <p data-i18n="p1Desc">فرز إلكتروني وتعبئة كراتين تصدير أو صناديق بلاستيك حسب متطلبات السوق.</p>
+          </div>
+          <div class="meta">20–24 MT / 40ft Reefer</div>
+        </article>
+        <article class="product">
+          <div>
+            <span class="tag" data-i18n="tagVeg">خضروات</span>
+            <h3 data-i18n="p2Title">بطاطس تصنيعية ومائدة</h3>
+            <p data-i18n="p2Desc">أصناف مناسبة للشيبس والفرايز والأسواق الطازجة بنسب نشا ومادة جافة دقيقة.</p>
+          </div>
+          <div class="meta">25 MT / Container</div>
+        </article>
+        <article class="product">
+          <div>
+            <span class="tag" data-i18n="tagBerry">فواكه</span>
+            <h3 data-i18n="p3Title">فراولة طازجة ومجمدة</h3>
+            <p data-i18n="p3Desc">تجميد IQF أو عبوات شحن جوي ومبرد مع الحفاظ على القوام واللون.</p>
+          </div>
+          <div class="meta">Air &amp; Sea Freight</div>
+        </article>
+        <article class="product">
+          <div>
+            <span class="tag" data-i18n="tagGrape">موسمي</span>
+            <h3 data-i18n="p4Title">عنب ورمان تصديري</h3>
+            <p data-i18n="p4Desc">تغليف صحي ومواصفات مطابقة لمتطلبات سلاسل التجزئة والمستوردين.</p>
+          </div>
+          <div class="meta">Custom Palletization</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="desk">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2 data-i18n="deskTitle">مكتب المبيعات والطلبات الدولي</h2>
+          <p data-i18n="deskSub">استفسر عن التوافر والمواصفات أو أرسل طلب عرض سعر رسمي يُسجّل فوراً</p>
+        </div>
+      </div>
+
+      <div class="workspace">
+        <div class="card">
+          <h3 data-i18n="chatTitle">مستشار التصدير الذكي</h3>
+          <p class="card-sub" data-i18n="chatSub">يتذكر سياق محادثتك ويرد بالعربية أو الإنجليزية.</p>
+          <div id="messages" class="messages">
+            <div class="msg bot" data-i18n="welcomeMsg">أهلاً بك في NileHarvest Global. أي محصول أو كمية تبحث عنها، وما ميناء الوصول؟</div>
+          </div>
+          <div class="input-row">
+            <input id="input" type="text" placeholder="اكتب رسالتك أو استفسارك..." aria-label="Chat message" />
+            <button id="send" class="btn-primary" type="button" data-i18n="sendBtn">إرسال</button>
+          </div>
+        </div>
+
+        <div id="rfq" class="card">
+          <h3 data-i18n="rfqTitle">طلب عرض سعر رسمي (RFQ)</h3>
+          <p class="card-sub" data-i18n="rfqSub">سجّل بيانات الشحنة ليتم تجهيز العرض والتواصل المباشر.</p>
+          <form id="leadForm">
+            <div class="form-grid">
+              <input id="leadName" type="text" placeholder="الاسم / الشركة" aria-label="Name or Company" required />
+              <input id="leadCountry" type="text" placeholder="الدولة / ميناء الوصول" aria-label="Country or Destination Port" required />
+              <input id="leadProduct" type="text" placeholder="المحصول (مثال: بطاطس شيبس)" aria-label="Commodity" required />
+              <input id="leadQty" type="text" placeholder="الكمية (مثال: 50 طن)" aria-label="Quantity" required />
+            </div>
+            <div style="margin-bottom: 12px;">
+              <input id="leadContact" type="text" placeholder="واتساب أو البريد الإلكتروني" aria-label="WhatsApp or Email" required />
+            </div>
+            <button id="leadSubmit" class="submit-btn" type="submit" data-i18n="rfqBtn">إرسال طلب العرض</button>
+            <div id="leadStatus" class="status" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </div>
+
+      <div class="trust">
+        <div class="trust-box">
+          <strong data-i18n="t1Title">تتبع منظم للطلبات</strong>
+          <span data-i18n="t1Desc">كل استفسار وطلب عرض سعر يُسجّل تلقائياً للمراجعة والمتابعة.</span>
+        </div>
+        <div class="trust-box">
+          <strong data-i18n="t2Title">مطابقة المواصفات</strong>
+          <span data-i18n="t2Desc">توضيح الأصناف، الأحجام، والتعبئة قبل تأكيد التعاقد.</span>
+        </div>
+        <div class="trust-box">
+          <strong data-i18n="t3Title">تواصل مباشر وسريع</strong>
+          <span data-i18n="t3Desc">التركيز على المشترين الجادين بعروض واضحة وقابلة للتنفيذ.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container" data-i18n="footerText">
+      NileHarvest Global — بوابة الوساطة وتصدير الحاصلات الزراعية المصرية
+    </div>
+  </footer>
+
+  <script>
+    const i18n = {
+      ar: {
+        dir: "rtl", lang: "ar", toggle: "EN",
+        title: "NileHarvest Global | بوابة التصدير والوساطة الزراعية",
+        brandName: "NileHarvest Global", navCommodities: "المحاصيل", navDesk: "المكتب الذكي", navRfq: "طلب عرض سعر",
+        eyebrow: "تصدير مباشر من محطات التعبئة المصرية", heroTitle: "حاصلات زراعية مصرية بمعايير تصدير دولية",
+        heroDesc: "نربط المستوردين في الخليج وأوروبا وشمال أفريقيا بمحطات فرز وتعبئة معتمدة، مع تسعير FOB وCIF وتوثيق كامل للشحنات.",
+        ctaQuote: "اطلب عرض سعر (RFQ)", ctaChat: "تحدث مع مستشار التصدير",
+        statTerms: "شروط شحن مرنة", statDesk: "استقبال فوري للطلبات", statMarkets: "أسواق التصدير الرئيسية", statQc: "فرز وتبريد مطابق",
+        commTitle: "المحاصيل التصديرية الرئيسية", commSub: "أصناف مختارة للتوريد المنتظم والتعاقدات الموسمية",
+        tagCitrus: "موالح", p1Title: "برتقال فالنسيا ونصرة", p1Desc: "فرز إلكتروني وتعبئة كراتين تصدير أو صناديق بلاستيك حسب متطلبات السوق.",
+        tagVeg: "خضروات", p2Title: "بطاطس تصنيعية ومائدة", p2Desc: "أصناف مناسبة للشيبس والفرايز والأسواق الطازجة بنسب نشا ومادة جافة دقيقة.",
+        tagBerry: "فواكه", p3Title: "فراولة طازجة ومجمدة", p3Desc: "تجميد IQF أو عبوات شحن جوي ومبرد مع الحفاظ على القوام واللون.",
+        tagGrape: "موسمي", p4Title: "عنب ورمان تصديري", p4Desc: "تغليف صحي ومواصفات مطابقة لمتطلبات سلاسل التجزئة والمستوردين.",
+        deskTitle: "مكتب المبيعات والطلبات الدولي", deskSub: "استفسر عن التوافر والمواصفات أو أرسل طلب عرض سعر رسمي يُسجّل فوراً",
+        chatTitle: "مستشار التصدير الذكي", chatSub: "يتذكر سياق محادثتك ويرد بالعربية أو الإنجليزية.",
+        welcomeMsg: "أهلاً بك في NileHarvest Global. أي محصول أو كمية تبحث عنها، وما ميناء الوصول؟",
+        sendBtn: "إرسال", inputPh: "اكتب رسالتك أو استفسارك...",
+        rfqTitle: "طلب عرض سعر رسمي (RFQ)", rfqSub: "سجّل بيانات الشحنة ليتم تجهيز العرض والتواصل المباشر.",
+        namePh: "الاسم / الشركة", countryPh: "الدولة / ميناء الوصول", productPh: "المحصول (مثال: بطاطس شيبس)",
+        qtyPh: "الكمية (مثال: 50 طن)", contactPh: "واتساب أو البريد الإلكتروني", rfqBtn: "إرسال طلب العرض",
+        t1Title: "تتبع منظم للطلبات", t1Desc: "كل استفسار وطلب عرض سعر يُسجّل تلقائياً للمراجعة والمتابعة.",
+        t2Title: "مطابقة المواصفات", t2Desc: "توضيح الأصناف، الأحجام، والتعبئة قبل تأكيد التعاقد.",
+        t3Title: "تواصل مباشر وسريع", t3Desc: "التركيز على المشترين الجادين بعروض واضحة وقابلة للتنفيذ.",
+        footerText: "NileHarvest Global — بوابة الوساطة وتصدير الحاصلات الزراعية المصرية",
+        rfqOk: "تم استلام طلبك بنجاح! سيتواصل معك فريق التصدير قريباً."
+      },
+      en: {
+        dir: "ltr", lang: "en", toggle: "عربي",
+        title: "NileHarvest Global | Agricultural Export & Brokerage Portal",
+        brandName: "NileHarvest Global", navCommodities: "Commodities", navDesk: "Export Desk", navRfq: "Request Quote",
+        eyebrow: "Direct Sourcing from Egyptian Packing Houses", heroTitle: "Egyptian Agricultural Produce Built for Global Trade",
+        heroDesc: "Connecting importers across GCC, Europe, and North Africa with export-grade packing stations, FOB/CIF terms, and full shipment documentation.",
+        ctaQuote: "Request a Quote (RFQ)", ctaChat: "Chat with Export Advisor",
+        statTerms: "Flexible Trade Terms", statDesk: "

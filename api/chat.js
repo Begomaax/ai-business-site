@@ -1,19 +1,114 @@
+import { waitUntil } from "@vercel/functions";
+
 const rateLimitMap = new Map();
-const WINDOW_MS = 60_000; // دقيقة واحدة
-const MAX_REQUESTS = 15; // أقصى عدد طلبات لكل IP في الدقيقة
+const WINDOW_MS = 60_000;
+const MAX_REQ_PER_MIN = 15;
+
+function getClientIp(req) {
+  const xff = req.headers["x-forwarded-for"];
+  if (typeof xff === "string" && xff.length > 0) {
+    return xff.split(",")[0].trim();
+  }
+  return req.socket?.remoteAddress || "unknown";
+}
 
 function isRateLimited(ip) {
   const now = Date.now();
-  const entry = rateLimitMap.get(ip) || { count: 0, resetAt: now + WINDOW_MS };
+  const entry = rateLimitMap.get(ip);
+  if (!entry || now - entry.windowStart > WINDOW_MS) {
+    rateLimitMap.set(ip, { windowStart: now, count: 1 });
+    return false;
+  }
+  entry.count += 1;
+  return entry.count > MAX_REQ_PER_MIN;
+}
 
-  if (now > entry.resetAt) {
-    entry.count = 0;
-    entry.resetAt = now + WINDOW_MS;
+function sanitizeText(val, maxLen = 500) {
+  if (typeof val !== "string") return "";
+  return val.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, maxLen);
+}
+
+async function fetchWithTimeout(url, options, timeoutMs = 8000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function postToSheetsNonBlocking(payload) {
+  const url = process.env.SHEETS_WEBHOOK_URL;
+  if (!url) return;
+
+  try {
+    await fetchWithTimeout(
+      url,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      },
+      4000
+    );
+  } catch {
+    // تجاهل أخطاء المهلة أو الشبكة حتى لا تعطل استجابة العميل
+  }
+}
+
+async function generateGeminiReply(message, history, isRfq) {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    return isRfq
+      ? "تم استلام طلب عرض السعر وسيتواصل معك فريق التصدير قريباً."
+      : "أهلاً بك في NileHarvest Global. يرجى تحديد المحصول والكمية وميناء الوصول.";
   }
 
-  entry.count += 1;
-  rateLimitMap.set(ip, entry);
-  return entry.count > MAX_REQUESTS;
+  const contents = [];
+  if (Array.isArray(history)) {
+    for (const item of history.slice(-6)) {
+      if (!item || typeof item.text !== "string") continue;
+      contents.push({
+        role: item.role === "assistant" ? "model" : "user",
+        parts: [{ text: sanitizeText(item.text, 600) }]
+      });
+    }
+  }
+  contents.push({ role: "user", parts: [{ text: message }] });
+
+  const systemInstruction =
+    "You are the bilingual (AR/EN) export advisor for NileHarvest Global, an Egyptian agricultural brokerage. " +
+    "Reply concisely in the user's language with practical FOB/CIF guidance and packing/shipping clarifications.";
+
+  const response = await fetchWithTimeout(
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemInstruction }] },
+        contents,
+        generationConfig: {
+          maxOutputTokens: isRfq ? 180 : 320,
+          temperature: 0.4
+        }
+      })
+    },
+    8000
+  );
+
+  if (!response.ok) {
+    throw new Error(`Gemini HTTP ${response.status}`);
+  }
+
+  const data = await response.json();
+  const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+  return text
+    ? text.trim()
+    : isRfq
+      ? "تم استلام طلب عرض السعر وسيقوم فريق التصدير بمراجعته."
+      : "يرجى تزويدي بتفاصيل المحصول والكمية وميناء الوصول.";
 }
 
 export default async function handler(req, res) {
@@ -21,109 +116,50 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const ip =
-    req.headers["x-forwarded-for"]?.split(",")[0]?.trim() ||
-    req.socket?.remoteAddress ||
-    "unknown";
-
+  const ip = getClientIp(req);
   if (isRateLimited(ip)) {
-    return res.status(429).json({
-      reply: "تم تجاوز الحد المسموح من الطلبات مؤقتاً. يرجى المحاولة بعد دقيقة."
-    });
+    return res.status(429).json({ error: "Rate limit exceeded (15 req/min)" });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    return res.status(200).json({ reply: "خطأ: مفتاح GEMINI_API_KEY غير مضاف في Vercel." });
+  const body = req.body || {};
+  const message = sanitizeText(body.message, 1000);
+  if (!message) {
+    return res.status(400).json({ error: "Message is required" });
   }
 
-  const sheetWebhookUrl = process.env.SHEETS_WEBHOOK_URL || "";
+  const lead = body.lead && typeof body.lead === "object" ? body.lead : null;
+  const isRfq = Boolean(lead);
 
+  const country = sanitizeText(lead?.country, 120);
+  const product = sanitizeText(lead?.product, 160);
+  const qty = sanitizeText(lead?.qty, 80);
+  const contact = sanitizeText(lead?.contact, 160);
+  const name = sanitizeText(lead?.name, 140);
+
+  let reply;
   try {
-    const { message, history = [], lead = null } = req.body || {};
-    const cleanMessage = typeof message === "string" ? message.trim().slice(0, 1200) : "";
-
-    if (!cleanMessage) {
-      return res.status(400).json({ reply: "الرسالة فارغة." });
-    }
-
-    const transcript = Array.isArray(history)
-      ? history
-          .slice(-6)
-          .map((m) => `${m.role === "assistant" ? "الموظف" : "العميل"}: ${String(m.text || "").slice(0, 400)}`)
-          .join("\n")
-      : "";
-
-    const promptText = [
-      "أنت موظف مبيعات وخدمة عملاء ذكي لموقع NileHarvest Global المتخصص في الوساطة التجارية وتصدير الحاصلات الزراعية المصرية (فواكه وخضروات للخليج وأوروبا وشمال أفريقيا).",
-      "أجب باختصار واحترافية وبنفس لغة العميل (عربي أو إنجليزي)، وبدون استخدام رموز Markdown مثل **.",
-      "اطلب بيانات العميل (الاسم، الدولة، المنتج، الكمية، وسيلة التواصل) عند الجدية.",
-      transcript ? `سياق المحادثة السابقة:\n${transcript}` : "",
-      `رسالة العميل الحالية: ${cleanMessage}`
-    ]
-      .filter(Boolean)
-      .join("\n\n");
-
-    const models = ["gemini-3.8-flash", "gemini-2.5-flash"];
-    let reply = "";
-
-    for (const model of models) {
-      for (let attempt = 0; attempt < 2; attempt++) {
-        const response = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{ role: "user", parts: [{ text: promptText }] }]
-            })
-          }
-        );
-
-        const data = await response.json();
-        const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-
-        if (response.ok && candidateText) {
-          reply = candidateText.replace(/\*\*/g, "").trim();
-          break;
-        }
-
-        const lastError = data?.error?.message || "";
-        const isBusy =
-          response.status === 429 ||
-          response.status === 503 ||
-          /high demand|overloaded|quota|rate/i.test(lastError);
-
-        if (!isBusy) break;
-        await new Promise((r) => setTimeout(r, 1200 * (attempt + 1)));
-      }
-      if (reply) break;
-    }
-
-    if (!reply) {
-      reply = "الخدمة مضغوطة مؤقتاً، يرجى المحاولة بعد ثوانٍ.";
-    }
-
-    if (sheetWebhookUrl) {
-      try {
-        await fetch(sheetWebhookUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            message: cleanMessage,
-            reply,
-            country: lead?.country || "",
-            product: lead?.product || "",
-            qty: lead?.qty || "",
-            contact: lead?.contact || "",
-            status: lead ? "Quote Request" : "Logged from Site"
-          })
-        });
-      } catch (sheetErr) {}
-    }
-
-    return res.status(200).json({ reply });
-  } catch (err) {
-    return res.status(200).json({ reply: "خطأ في الخادم: " + err.message });
+    reply = await generateGeminiReply(message, body.history, isRfq);
+  } catch {
+    reply = isRfq
+      ? "تم تسجيل طلب عرض السعر مبدئياً وسيتواصل معك فريق التصدير قريباً."
+      : "نواجه ضغطاً مؤقتاً؛ يمكنك إرسال تفاصيل المحصول والكمية وميناء الوصول في نموذج RFQ.";
   }
+
+  const sheetPayload = {
+    Date: new Date().toISOString(),
+    Message: name ? `${name} — ${message}` : message,
+    "AI Reply": reply,
+    Country: country,
+    Product: product,
+    Qty: qty,
+    Contact: contact,
+    Status: isRfq ? "Quote Request" : "Chat Inquiry"
+  };
+
+  const bgTask = postToSheetsNonBlocking(sheetPayload);
+  if (typeof waitUntil === "function") {
+    waitUntil(bgTask);
+  }
+
+  return res.status(200).json({ reply, logged: true });
 }

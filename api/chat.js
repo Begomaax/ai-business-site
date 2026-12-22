@@ -1,11 +1,9 @@
-import { waitUntil } from "@vercel/functions";
-
 const rateLimitMap = new Map();
 const WINDOW_MS = 60_000;
 const MAX_REQ_PER_MIN = 15;
 
 function getClientIp(req) {
-  const xff = req.headers["x-forwarded-for"];
+  const xff = req.headers?.["x-forwarded-for"];
   if (typeof xff === "string" && xff.length > 0) {
     return xff.split(",")[0].trim();
   }
@@ -38,7 +36,7 @@ async function fetchWithTimeout(url, options, timeoutMs = 8000) {
   }
 }
 
-async function postToSheetsNonBlocking(payload) {
+async function postToSheets(payload) {
   const url = process.env.SHEETS_WEBHOOK_URL;
   if (!url) return;
 
@@ -77,12 +75,13 @@ async function generateGeminiReply(message, history, isRfq) {
   }
   contents.push({ role: "user", parts: [{ text: message }] });
 
+  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
   const systemInstruction =
     "You are the bilingual (AR/EN) export advisor for NileHarvest Global, an Egyptian agricultural brokerage. " +
     "Reply concisely in the user's language with practical FOB/CIF guidance and packing/shipping clarifications.";
 
   const response = await fetchWithTimeout(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -121,7 +120,7 @@ export default async function handler(req, res) {
     return res.status(429).json({ error: "Rate limit exceeded (15 req/min)" });
   }
 
-  const body = req.body || {};
+  const body = req.body && typeof req.body === "object" ? req.body : {};
   const message = sanitizeText(body.message, 1000);
   if (!message) {
     return res.status(400).json({ error: "Message is required" });
@@ -156,10 +155,8 @@ export default async function handler(req, res) {
     Status: isRfq ? "Quote Request" : "Chat Inquiry"
   };
 
-  const bgTask = postToSheetsNonBlocking(sheetPayload);
-  if (typeof waitUntil === "function") {
-    waitUntil(bgTask);
-  }
+  // إرسال غير حاجز بدون الاعتماد على حزمة خارجية قد تكسر البناء
+  void postToSheets(sheetPayload);
 
   return res.status(200).json({ reply, logged: true });
 }

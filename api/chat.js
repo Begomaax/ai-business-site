@@ -64,12 +64,12 @@ async function callGemini(message, history, lead) {
         body: JSON.stringify({
           systemInstruction: {
             parts: [{
-              text: `You are NileHarvest Global's B2B export brokerage advisor for Egyptian agricultural produce (Citrus, Potatoes, Strawberries, Grapes, Pomegranates).
+              text: `You are Nile Harvest Global's B2B export brokerage advisor for Egyptian agricultural produce (Citrus, Potatoes, Strawberries, Grapes, Pomegranates).
 Rules:
 1. Reply concisely in the user's exact language (Arabic or English).
 2. Always keep answers practical, trade-focused, and clear on Incoterms (FOB / CIF), packaging, and 20ft/40ft Reefer capacity.
 3. If the buyer has NOT yet provided all four items—(1) Commodity, (2) Quantity/Containers, (3) Destination Port/Country, (4) WhatsApp or Email—politely ask for the missing items in short bullet points so we can prepare a formal RFQ quote.
-4. When an RFQ is submitted, confirm the key details briefly and state that the export desk will follow up with pricing and packing specs.`
+4. When an RFQ is submitted, confirm the key details briefly and mention direct desk contacts: Phone/WhatsApp +201118027272, Email nileharvestglobal@gmail.com, Facebook: Nile Harvest Global.`
             }]
           },
           contents

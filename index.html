@@ -281,6 +281,24 @@
     }
     .msg.user { background: var(--brand); color: #fff; align-self: flex-start; }
     .msg.bot { background: #edf2ef; color: var(--ink); align-self: flex-end; border: 1px solid #dce5df; }
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .chip-btn {
+      background: #eaf5ef;
+      color: var(--brand);
+      border: 1px solid #cce2d6;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .chip-btn:hover { background: #d8ede2; }
     .input-row { display: flex; gap: 10px; }
     .input-row .btn-primary { white-space: nowrap; }
     input {
@@ -447,6 +465,11 @@
           <div id="messages" class="messages">
             <div class="msg bot" data-i18n="welcomeMsg">أهلاً بك في NileHarvest Global. أي محصول أو كمية تبحث عنها، وما ميناء الوصول؟</div>
           </div>
+          <div class="quick-chips" id="quickChips">
+            <button type="button" class="chip-btn" data-prompt-ar="ما الفرق بين تسعير FOB و CIF لديكم؟" data-prompt-en="What is the difference between your FOB and CIF terms?" data-i18n="chip1">FOB / CIF</button>
+            <button type="button" class="chip-btn" data-prompt-ar="ما حمولة حاوية 40 قدم مبردة للبرتقال والبطاطس؟" data-prompt-en="What is the 40ft reefer load for oranges and potatoes?" data-i18n="chip2">حمولة الحاوية</button>
+            <button type="button" class="chip-btn" data-prompt-ar="ما المستندات التصديرية التي توفرونها مع الشحنة؟" data-prompt-en="Which export documents do you provide with shipments?" data-i18n="chip3">مستندات التصدير</button>
+          </div>
           <div class="input-row">
             <input id="input" type="text" placeholder="اكتب رسالتك أو استفسارك..." aria-label="Chat message" />
             <button id="send" class="btn-primary" type="button" data-i18n="sendBtn">إرسال</button>
@@ -524,6 +547,7 @@
         deskTitle: "مكتب المبيعات والطلبات الدولي", deskSub: "استفسر عن التوافر والمواصفات أو أرسل طلب عرض سعر رسمي يُسجّل فوراً",
         chatTitle: "مستشار التصدير الذكي", chatSub: "يتذكر سياق محادثتك ويرد بالعربية أو الإنجليزية.",
         welcomeMsg: "أهلاً بك في NileHarvest Global. أي محصول أو كمية تبحث عنها، وما ميناء الوصول؟",
+        chip1: "FOB / CIF", chip2: "حمولة الحاوية", chip3: "مستندات التصدير",
         sendBtn: "إرسال", inputPh: "اكتب رسالتك أو استفسارك...",
         rfqTitle: "طلب عرض سعر رسمي (RFQ)", rfqSub: "سجّل بيانات الشحنة ليتم تجهيز العرض والتواصل المباشر.",
         namePh: "الاسم / الشركة", countryPh: "الدولة / ميناء الوصول", productPh: "المحصول (مثال: بطاطس شيبس)",
@@ -551,6 +575,7 @@
         deskTitle: "International Sales & RFQ Desk", deskSub: "Check availability and specs or submit a formal RFQ logged automatically",
         chatTitle: "AI Export Advisor", chatSub: "Maintains conversation context and replies in Arabic or English.",
         welcomeMsg: "Welcome to NileHarvest Global. Which commodity, volume, and destination port are you sourcing?",
+        chip1: "FOB / CIF", chip2: "Reefer Load", chip3: "Export Docs",
         sendBtn: "Send", inputPh: "Type your message or inquiry...",
         rfqTitle: "Request for Quotation (RFQ)", rfqSub: "Submit shipment details for pricing and direct follow-up.",
         namePh: "Name / Company", countryPh: "Country / Destination Port", productPh: "Commodity (e.g. Chipping Potatoes)",
@@ -646,6 +671,16 @@
 
     sendBtn.addEventListener("click", sendMessage);
     inputEl.addEventListener("keydown", (e) => { if (e.key === "Enter") sendMessage(); });
+
+    document.querySelectorAll(".chip-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const prompt = currentLang === "ar"
+          ? btn.getAttribute("data-prompt-ar")
+          : btn.getAttribute("data-prompt-en");
+        inputEl.value = prompt || "";
+        sendMessage();
+      });
+    });
 
     const leadForm = document.getElementById("leadForm");
     const leadStatus = document.getElementById("leadStatus");

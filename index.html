@@ -329,6 +329,22 @@
     .trust-box strong { color: var(--brand); display: block; margin-bottom: 4px; }
     .trust-box span { color: var(--muted); font-size: 14px; }
 
+    .wa-float {
+      position: fixed;
+      bottom: 22px;
+      inset-inline-end: 22px;
+      z-index: 30;
+      background: #16a34a;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 12px 18px;
+      border-radius: 999px;
+      box-shadow: 0 12px 28px rgba(22, 163, 74, 0.35);
+    }
+    .wa-float:hover { background: #15803d; }
+
     footer {
       background: #0b231a;
       color: rgba(255,255,255,0.78);
@@ -358,6 +374,8 @@
         <a href="#commodities" data-i18n="navCommodities">المحاصيل</a>
         <a href="#desk" data-i18n="navDesk">المكتب الذكي</a>
         <a href="#rfq" data-i18n="navRfq">طلب عرض سعر</a>
+        <a href="https://wa.me/201118027272?text=Hello%20Nile%20Harvest%20Global%2C%20I%20would%20like%20an%20export%20quote." target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        <a href="https://www.facebook.com/search/top?q=Nile%20Harvest%20Global" target="_blank" rel="noopener noreferrer">Facebook</a>
         <button id="langToggle" class="lang-btn" type="button">EN</button>
       </div>
     </nav>
@@ -512,9 +530,26 @@
     </div>
   </section>
 
+  <a
+    class="wa-float"
+    href="https://wa.me/201118027272?text=Hello%20Nile%20Harvest%20Global%2C%20I%20would%20like%20an%20export%20quote."
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    WhatsApp
+  </a>
+
   <footer>
-    <div class="container" data-i18n="footerText">
-      NileHarvest Global — بوابة الوساطة وتصدير الحاصلات الزراعية المصرية
+    <div class="container">
+      <div data-i18n="footerText">
+        NileHarvest Global — بوابة الوساطة وتصدير الحاصلات الزراعية المصرية
+      </div>
+      <div style="margin-top: 8px; display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;">
+        <a href="tel:+201118027272" style="color: #f4d68a; text-decoration: none; font-weight: 700;">+201118027272</a>
+        <a href="https://wa.me/201118027272?text=Hello%20Nile%20Harvest%20Global%2C%20I%20would%20like%20an%20export%20quote." target="_blank" rel="noopener noreferrer" style="color: #f4d68a; text-decoration: none; font-weight: 700;">WhatsApp</a>
+        <a href="https://www.facebook.com/search/top?q=Nile%20Harvest%20Global" target="_blank" rel="noopener noreferrer" style="color: #f4d68a; text-decoration: none; font-weight: 700;">Facebook: Nile Harvest Global</a>
+        <a href="mailto:nileharvestglobal@gmail.com" style="color: #f4d68a; text-decoration: none; font-weight: 700;">nileharvestglobal@gmail.com</a>
+      </div>
     </div>
   </footer>
 

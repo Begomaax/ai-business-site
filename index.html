@@ -98,24 +98,12 @@
     }
 
     .hero {
-      position: relative;
-      overflow: hidden;
       background:
         radial-gradient(circle at 85% 20%, rgba(200, 157, 60, 0.24), transparent 45%),
         linear-gradient(135deg, #0b2d22 0%, #124635 58%, #1a5c45 100%);
       color: #fff;
       padding: 68px 22px 76px;
     }
-    .hero-bg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      opacity: 0.16;
-      pointer-events: none;
-    }
-    .hero .container { position: relative; z-index: 1; }
     .container { max-width: 1180px; margin: 0 auto; }
     .hero-grid {
       display: grid;
@@ -204,15 +192,6 @@
       font-weight: 800;
     }
     .section-head p { margin: 4px 0 0; color: var(--muted); }
-    .banner-img {
-      width: 100%;
-      max-height: 300px;
-      object-fit: cover;
-      border-radius: 16px;
-      margin-bottom: 20px;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-    }
 
     .products-grid {
       display: grid;
@@ -277,3 +256,18 @@
       max-width: 86%;
       font-size: 14.5px;
       white-space: pre-wrap;
+    }
+    .msg.user { background: var(--brand); color: #fff; align-self: flex-start; }
+    .msg.bot { background: #edf2ef; color: var(--ink); align-self: flex-end; border: 1px solid #dce5df; }
+    .input-row { display: flex; gap: 10px; }
+    .input-row .btn-primary { white-space: nowrap; }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #cbd7d0;
+      border-radius: 11px;
+      font-size: 14.5px;
+      font-family: inherit;
+      background: #fff;
+    }
+    .form-grid { display: grid; grid-template-columns

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NileHarvest Global | بوابة التصدير والوساطة الزراعية</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>" />
+  <link rel="icon" type="image/png" href="/logo-nileharvest.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -62,16 +62,25 @@
       font-weight: 800;
       font-size: 18px;
     }
-    .brand-badge {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
-      background: linear-gradient(135deg, var(--accent), #e6c46d);
-      color: var(--brand);
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 16px;
+    .brand-logo-wrap {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 3px 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 40px;
+    }
+    .brand-logo {
+      height: 34px;
+      width: auto;
+      display: block;
+      object-fit: contain;
+    }
+    .brand-fallback {
+      display: none;
+      width: 34px;
+      height: 34px;
     }
     .nav-links {
       display: flex;
@@ -493,7 +502,18 @@
   <header class="nav-wrap">
     <nav class="nav" aria-label="Main Navigation">
       <a class="brand" href="#">
-        <span class="brand-badge">NH</span>
+        <span class="brand-logo-wrap">
+          <img
+            src="/logo-nileharvest.png"
+            alt="NileHarvest Global"
+            class="brand-logo"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+          />
+          <svg class="brand-fallback" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <circle cx="18" cy="18" r="15" stroke="#0f3d2e" stroke-width="3" />
+            <path d="M9 21c6-6 14-6 20 1" stroke="#c89d3c" stroke-width="3" stroke-linecap="round" />
+          </svg>
+        </span>
         <span data-i18n="brandName">NileHarvest Global</span>
       </a>
       <div class="nav-links">

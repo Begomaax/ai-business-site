@@ -1593,81 +1593,7 @@ vercel_admin_session_pack
  ZIP 
 JS icon
 session
-import crypto from "crypto";
-
-const ADMIN_EMAILS = new Set([
-  "hileharvestglobal@gmail.com",
-  "mostafaelbagorey@gmail.com",
-]);
-
-const REVOKED_EMAILS = new Set([
-  "begomaax@gmail.com",
-]);
-
-function signSession(payload, secret) {
-  const encoded = Buffer.from(JSON.stringify(payload)).toString("base64url");
-  const sig = crypto
-    .createHmac("sha256", secret)
-    .update(encoded)
-    .digest("base64url");
-  return `${encoded}.${sig}`;
-}
-
-export default async function handler(req, res) {
-  if (req.method !== "POST") {
-    return res.status(405).json({ ok: false, error: "Method not allowed" });
-  }
-
-  const secret = process.env.ADMIN_SESSION_SECRET;
-  if (!secret) {
-    return res.status(500).json({
-      ok: false,
-      error: "ADMIN_SESSION_SECRET is not configured",
-    });
-  }
-
-  const { email, accessCode } = req.body || {};
-  const normalizedEmail = String(email || "").trim().toLowerCase();
-
-  if (
-    !normalizedEmail ||
-    REVOKED_EMAILS.has(normalizedEmail) ||
-    !ADMIN_EMAILS.has(normalizedEmail)
-  ) {
-    return res.status(403).json({
-      ok: false,
-      authorized: false,
-      error: "Unauthorized: admin access denied",
-    });
-  }
-
-  const expectedCode = process.env.ADMIN_ACCESS_CODE;
-  if (expectedCode && String(accessCode || "") !== expectedCode) {
-    return res.status(401).json({
-      ok: false,
-      authorized: false,
-      error: "Invalid admin access code",
-    });
-  }
-
-  const expiresAt = Date.now() + 1000 * 60 * 60 * 12;
-  const token = signSession(
-    { email: normalizedEmail, role: "admin", exp: expiresAt },
-    secret
-  );
-
-  res.setHeader(
-    "Set-Cookie",
-    `nhg_admin_session=${token}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=43200`
-  );
-
-  return res.status(200).json({
-    ok: true,
-    authorized: true,
-    email: normalizedEmail,
-    expiresAt,
-  });
-}
+ JS 
 How to place it in your project (2 minutes)
 Using the ZIP (easiest): Extract vercel_admin_session_pack.zip and merge its api/ folder into your project root so the path becomes api/admin/session.js.
 
@@ -2078,6 +2004,467 @@ index
 
 نموذج RFQ: يظهر تنبيهاً محلياً حالياً حتى تربطه بـ Webhook أو نقطة إرسال RFQ المعتمدة لديك.
 
+ok
+
+تمام — لو احتجت أي خطوة إضافية بعد رفع الملفات، أخبرني بأي مما يلي:
+
+إنشاء ملف api/admin/rfqs.js المحمي بكوكي nhg_admin_session لربط جدول الطلبات فعلياً.
+
+مراجعة نتيجة اختبار الدخول على #admin (خصوصاً لو ظهر 401 أو 403 أو 500).
+
+ربط نموذج RFQ بـ Webhook أو Google Apps Script الخاص بالطلبات.
+
+do this إنشاء ملف api/admin/rfqs.js المحمي بكوكي nhg_admin_session لربط جدول الطلبات فعلياً.
+
+مراجعة نتيجة اختبار الدخول على #admin (خصوصاً لو ظهر 401 أو 403 أو 500).
+
+ربط نموذج RFQ بـ Webhook أو Google Apps Script الخاص بالطلبات.
+
+تم تجهيز الملفات الكاملة لتفعيل الثلاث نقاط المطلوبة لمشروع NileHarvest Global على Vercel:
+
+ZIP icon
+nileharvest_rfq_pack
+ ZIP 
+JS icon
+rfqs
+import crypto from "crypto";
+
+const ADMIN_EMAILS = new Set([
+  "hileharvestglobal@gmail.com",
+  "mostafaelbagorey@gmail.com",
+]);
+
+const REVOKED_EMAILS = new Set([
+  "begomaax@gmail.com",
+]);
+
+function parseCookies(req) {
+  const header = req.headers?.cookie || "";
+  return header.split(";").reduce((acc, part) => {
+    const idx = part.indexOf("=");
+    if (idx === -1) return acc;
+    const key = part.slice(0, idx).trim();
+    const val = part.slice(idx + 1).trim();
+    acc[key] = decodeURIComponent(val);
+    return acc;
+  }, {});
+}
+
+function verifySessionToken(token, secret) {
+  if (!token || typeof token !== "string") return { valid: false, reason: "missing_token" };
+  const parts = token.split(".");
+  if (parts.length !== 2) return { valid: false, reason: "malformed_token" };
+
+  const [encoded, sig] = parts;
+  const expectedSig = crypto
+    .createHmac("sha256", secret)
+    .update(encoded)
+    .digest("base64url");
+
+  const sigBuf = Buffer.from(sig);
+  const expBuf = Buffer.from(expectedSig);
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+    return { valid: false, reason: "invalid_signature" };
+  }
+
+  let payload;
+  try {
+    payload = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8"));
+  } catch {
+    return { valid: false, reason: "invalid_payload" };
+  }
+
+  const email = String(payload?.email || "").trim().toLowerCase();
+  if (!email || REVOKED_EMAILS.has(email) || !ADMIN_EMAILS.has(email)) {
+    return { valid: false, reason: "unauthorized_email" };
+  }
+  if (payload?.role !== "admin") {
+    return { valid: false, reason: "invalid_role" };
+  }
+  if (!payload?.exp || Date.now() > Number(payload.exp)) {
+    return { valid: false, reason: "session_expired" };
+  }
+
+  return { valid: true, payload };
+}
+
+export default async function handler(req, res) {
+  if (req.method !== "GET") {
+    return res.status(405).json({ ok: false, error: "Method not allowed" });
+  }
+
+  const secret = process.env.ADMIN_SESSION_SECRET;
+  if (!secret) {
+    return res.status(500).json({
+      ok: false,
+      error: "ADMIN_SESSION_SECRET is not configured",
+    });
+  }
+
+  const cookies = parseCookies(req);
+  const check = verifySessionToken(cookies.nhg_admin_session, secret);
+
+  if (!check.valid) {
+    const status = check.reason === "unauthorized_email" ? 403 : 401;
+    return res.status(status).json({
+      ok: false,
+      authorized: false,
+      error: "Unauthorized or expired admin session",
+      reason: check.reason,
+    });
+  }
+
+  const webhookUrl = process.env.RFQ_WEBHOOK_URL;
+  const webhookSecret = process.env.RFQ_WEBHOOK_SECRET || "";
+
+  if (!webhookUrl) {
+    return res.status(200).json({
+      ok: true,
+      authorized: true,
+      admin: check.payload.email,
+      source: "placeholder",
+      items: [],
+      note: "Set RFQ_WEBHOOK_URL in Vercel Environment Variables to load live RFQs from Google Apps Script.",
+    });
+  }
+
+  try {
+    const sep = webhookUrl.includes("?") ? "&" : "?";
+    const url = `${webhookUrl}${sep}action=list${
+      webhookSecret ? `&secret=${encodeURIComponent(webhookSecret)}` : ""
+    }`;
+
+    const upstream = await fetch(url, {
+      method: "GET",
+      headers: webhookSecret ? { "X-Webhook-Secret": webhookSecret } : {},
+    });
+
+    const rawText = await upstream.text();
+    let parsed;
+    try {
+      parsed = JSON.parse(rawText);
+    } catch {
+      return res.status(502).json({
+        ok: false,
+        error: "Invalid JSON response from RFQ webhook",
+      });
+    }
+
+    const items = Array.isArray(parsed)
+      ? parsed
+      : Array.isArray(parsed?.items)
+      ? parsed.items
+      : Array.isArray(parsed?.data)
+      ? parsed.data
+      : [];
+
+    return res.status(200).json({
+      ok: true,
+      authorized: true,
+      admin: check.payload.email,
+      items,
+    });
+  } catch {
+    return res.status(502).json({
+      ok: false,
+      error: "Failed to fetch RFQs from webhook",
+    });
+  }
+}
+JS icon
+rfq
+import crypto from "crypto";
+
+export default async function handler(req, res) {
+  if (req.method !== "POST") {
+    return res.status(405).json({ ok: false, error: "Method not allowed" });
+  }
+
+  const webhookUrl = process.env.RFQ_WEBHOOK_URL;
+  if (!webhookUrl) {
+    return res.status(500).json({
+      ok: false,
+      error: "RFQ_WEBHOOK_URL is not configured",
+    });
+  }
+
+  const { company, email, product, incoterms, notes } = req.body || {};
+  if (!company || !email || !product || !incoterms) {
+    return res.status(400).json({
+      ok: false,
+      error: "Missing required RFQ fields",
+    });
+  }
+
+  const payload = {
+    company: String(company).trim(),
+    email: String(email).trim(),
+    product: String(product).trim(),
+    incoterms: String(incoterms).trim(),
+    notes: String(notes || "").trim(),
+    secret: process.env.RFQ_WEBHOOK_SECRET || "",
+    requestId: crypto.randomUUID(),
+  };
+
+  try {
+    const upstream = await fetch(webhookUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+
+    const text = await upstream.text();
+    let data = {};
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = { ok: upstream.ok };
+    }
+
+    if (!upstream.ok || data.ok === false) {
+      return res.status(502).json({
+        ok: false,
+        error: data.error || "Failed to forward RFQ to webhook",
+      });
+    }
+
+    return res.status(200).json({ ok: true, message: "RFQ submitted" });
+  } catch {
+    return res.status(502).json({
+      ok: false,
+      error: "Webhook request failed",
+    });
+  }
+}
+1. ملف api/admin/rfqs.js المحمي بكوكي nhg_admin_session
+المسار في المشروع: api/admin/rfqs.js (مرفق في rfqs.js وداخل الحزمة nileharvest_rfq_pack.zip).
+
+آلية الحماية:
+
+يقرأ كوكي nhg_admin_session ويتحقق من توقيع HMAC-SHA256 باستخدام timingSafeEqual.
+
+يتحقق من الصلاحية (role === "admin")، وانتهاء الجلسة (exp)، وحظر begomaax@gmail.com وقبول hileharvestglobal@gmail.com وmostafaelbagorey@gmail.com فقط.
+
+يسحب الطلبات من RFQ_WEBHOOK_URL (مع إرسال RFQ_WEBHOOK_SECRET إن وُجد)، ويرجع قائمة فارغة منظمة مؤقتاً إذا لم يُضبط المتغير بعد.
+
+2. مراجعة نتائج اختبار الدخول على #admin
+الكود	السبب المحتمل	الإجراء الفوري
+401	الكوكي غير مرسلة أو منتهية أو التوقيع لا يطابق ADMIN_SESSION_SECRET، أو رمز ADMIN_ACCESS_CODE خطأ	تأكد من استخدام نفس قيمة ADMIN_SESSION_SECRET على النشر الحالي، وأعد تسجيل الدخول عبر POST /api/admin/session.
+403	البريد غير موجود في القائمة المعتمدة أو هو begomaax@gmail.com	متوقع للحسابات الملغاة؛ اختبر بـ mostafaelbagorey@gmail.com أو hileharvestglobal@gmail.com.
+500	ADMIN_SESSION_SECRET مفقود في بيئة النشر الحالية	أضفه في Environment Variables على Production (وPreview إذا لزم)، ثم نفّذ Redeploy.
+502	رابط RFQ_WEBHOOK_URL غير صحيح أو يرجع HTML بدلاً من JSON	تحقق من أن نشر Google Apps Script متاح كـ Web app بصلاحية مناسبة ويرجع JSON.
+3. ربط نموذج RFQ بـ Webhook / Google Apps Script
+في Google Sheets + Apps Script:
+
+افتح جدول الطلبات وأنشئ تبويب RFQs (أو اترك السكربت ينشئه تلقائياً).
+
+الصق كود apps_script_rfq_webhook.gs في Extensions → Apps Script، ثم Deploy → New deployment → Web app.
+
+في Vercel Environment Variables:
+
+أضف RFQ_WEBHOOK_URL (رابط الـ Web App).
+
+أضف RFQ_WEBHOOK_SECRET (اختياري) لمطابقة التحقق بين Vercel وApps Script.
+
+مسار الإرسال api/rfq.js:
+
+يستقبل POST /api/rfq من نموذج index.html ويرسله من جهة الخادم إلى RFQ_WEBHOOK_URL حتى لا يظهر رابط الـ Webhook في المتصفح.
+
+في index.html، غيّر معالج #rfqForm من التسجيل المحلي إلى fetch("/api/rfq", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }).
+
+so i need to create rfq file
+
+Yes—you create api/rfq.js in your repo (same api/ folder convention as api/admin/session.js and api/admin/rfqs.js).
+
+[file-tag: code-generated-file-80025a34-2cf6-47cb-a93d-32e587ab6413]
+
+How to add it
+In your GitHub repo, click Add file → Create new file.
+
+Name it api/rfq.js.
+
+Paste the contents of rfq.js (or extract api/rfq.js from the earlier nileharvest_rfq_pack.zip) and commit to main.
+
+In Vercel Settings → Environment Variables, add:
+
+RFQ_WEBHOOK_URL = your Google Apps Script Web App URL
+
+RFQ_WEBHOOK_SECRET = optional shared secret matching your Apps Script
+
+Redeploy if needed, then update the #rfqForm submit handler in index.html to POST to /api/rfq.
+
+rfq last code
+
+Here is the latest api/rfq.js code from the conversation (placed at api/rfq.js in your repo):
+
+JavaScript
+import crypto from "crypto";
+
+export default async function handler(req, res) {
+  if (req.method !== "POST") {
+    return res.status(405).json({ ok: false, error: "Method not allowed" });
+  }
+
+  const webhookUrl = process.env.RFQ_WEBHOOK_URL;
+  if (!webhookUrl) {
+    return res.status(500).json({
+      ok: false,
+      error: "RFQ_WEBHOOK_URL is not configured",
+    });
+  }
+
+  const { company, email, product, incoterms, notes } = req.body || {};
+  if (!company || !email || !product || !incoterms) {
+    return res.status(400).json({
+      ok: false,
+      error: "Missing required RFQ fields",
+    });
+  }
+
+  const payload = {
+    company: String(company).trim(),
+    email: String(email).trim(),
+    product: String(product).trim(),
+    incoterms: String(incoterms).trim(),
+    notes: String(notes || "").trim(),
+    secret: process.env.RFQ_WEBHOOK_SECRET || "",
+    requestId: crypto.randomUUID(),
+  };
+
+  try {
+    const upstream = await fetch(webhookUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+
+    const text = await upstream.text();
+    let data = {};
+    try {
+      data = JSON.parse(text);
+    } catch {
+      data = { ok: upstream.ok };
+    }
+
+    if (!upstream.ok || data.ok === false) {
+      return res.status(502).json({
+        ok: false,
+        error: data.error || "Failed to forward RFQ to webhook",
+      });
+    }
+
+    return res.status(200).json({ ok: true, message: "RFQ submitted" });
+  } catch {
+    return res.status(502).json({
+      ok: false,
+      error: "Webhook request failed",
+    });
+  }
+}
+```[cite: 6]
+That deployment screen is almost ready — except for one critical detail:
+
+Look at Execute as:
+Me (begomaax@gmail.com)   
+Screenshot 2027-01-02 122822.png
+
+That is the revoked/blacklisted email account. You should not deploy the Web App under begomaax@gmail.com because:
+
+That account will own the deployment and have access to the underlying Google Sheet.
+
+If you later revoke or close it, the webhook will stop working.
+
+What to do before clicking Deploy
+Click Cancel.   
+Screenshot 2027-01-02 122822.png
+
+Switch your Google account (top-right profile icon in Apps Script / Google Sheets) to mostafaelbagorey@gmail.com or hileharvestglobal@gmail.com.
+
+Open the Google Sheet / Apps Script project from that authorized account (make a copy if needed so it owns the sheet).
+
+Click Deploy → New deployment → Web app:
+
+Description: NileHarvest RFQ Webhook
+
+Execute as: Me (mostafaelbagorey@gmail.com) or Me (hileharvestglobal@gmail.com)
+
+Who has access: Anyone (required so your Vercel server can call it without a Google login prompt — your RFQ_WEBHOOK_SECRET keeps it protected).   
+Screenshot 2027-01-02 122822.png
+
+Click Deploy, authorize the script, and copy the Web app URL into Vercel as RFQ_WEBHOOK_URL.
+
+arabic
+
+شاشة النشر شبه جاهزة — باستثناء نقطة واحدة خطيرة:
+
+لاحظ حقل Execute as:
+Me (begomaax@gmail.com)   
+Screenshot 2027-01-02 122822.png
+
+هذا الحساب ملغى/محظور، ولا يصح نشر الـ Web App تحته لأن:
+
+هذا الحساب سيصبح مالك النشر وله صلاحية الوصول لملف Google Sheet المرتبط.
+
+إذا تم إغلاقه أو سحب صلاحيته لاحقاً، سيتوقف الـ Webhook عن العمل.
+
+المطلوب قبل الضغط على Deploy
+اضغط Cancel.   
+Screenshot 2027-01-02 122822.png
+
+بدّل حساب Google (من أيقونة الحساب أعلى اليمين في Apps Script / Sheets) إلى mostafaelbagorey@gmail.com أو hileharvestglobal@gmail.com.
+
+افتح مشروع Google Sheet / Apps Script من الحساب المعتمد (أو خذ نسخة منه ليملكه الحساب المعتمد).
+
+اختر Deploy → New deployment → Web app:
+
+Description: NileHarvest RFQ Webhook
+
+Execute as: Me (mostafaelbagorey@gmail.com) أو Me (hileharvestglobal@gmail.com)
+
+Who has access: Anyone (مطلوب ليتمكن خادم Vercel من استدعائه دون شاشة تسجيل دخول من Google، مع بقاء الحماية عبر RFQ_WEBHOOK_SECRET).   
+Screenshot 2027-01-02 122822.png
+
+اضغط Deploy، وافق على الصلاحيات، ثم انسخ Web app URL وضعه في Vercel تحت متغير RFQ_WEBHOOK_URL.
+
+في اللقطة يظهر أن الشعار الجديد (NileHarvest Global) تم دمجه بالفعل في الهيدر والـ favicon داخل index.html كمسار /logo-nileharvest.png مع احتياطي SVG، لكن هناك ملاحظتين مهمتين من الصورة:
+
+مشكلة الملف المفقود (/logo-nileharvest.png): لأن الملف لم يُرفع بعد في جذر المستودع/مجلد النشر (public/ أو الجذر حسب إعدادات Vercel)، يظهر البديل أو أيقونة صغيرة غير واضحة، ويفضّل التأكد من وجود الملف فعلياً بالاسم الدقيق logo-nileharvest.png.
+
+مشكلة التخطيط/التداخل في أعلى الصفحة: يظهر نص محادثة قديم ملتصق أعلى الهيدر الأخضر، كما أن العنوان الرئيسي (حاصلات زراعية مصرية بمعايير تصدير دولية) ينكسر إلى سطرين مع تزاحم في بطاقات FOB / CIF و24/7 AI على اليمين.
+
+
+Screenshot 2027-01-02 141142.jpg
+خطوات سريعة للإصلاح
+ارفع الشعار: ضع ملف logo-nileharvest.png في المسار المطابق لـ <link rel="icon"> و<img> (أو استخدم مساراً نسبياً واضحاً مثل ./logo-nileharvest.png).
+
+نظّف أعلى الصفحة: احذف أي نص/تعليق زائد فوق <header>، وتأكد من أن حاوية الـ Hero تستخدم overflow: hidden وتباعداً مناسباً (gap) حتى لا تتزاحم البطاقات الجانبية مع العنوان.   
+Screenshot 2027-01-02 141142.jpg
+
+أعد النشر (Redeploy): بعد حفظ التعديلات على main، تحقق من أن النشر على Production وليس Preview فقط.
+
+هل تريد أن أرسل لك نسخة index.html محدّثة تدمج الشعار وتضبط تخطيط الـ Hero بدون تزاحم، أم ترفع ملف الشعار أولاً؟
+
+yes
+
+تم تحديث ملف index.html بالكامل وإصلاح المشكلات التي ظهرت في اللقطة السابقة.
+
+HTML icon
+index
+ HTML 
+أبرز التعديلات في النسخة المحدّثة
+إزالة النص الزائد فوق الهيدر: تم تنظيف أعلى الصفحة وضبط overflow-x: hidden على الصفحة والـ Hero.
+
+الشعار والـ Favicon: ربط ./logo-nileharvest.png داخل حاوية بيضاء متباينة في الهيدر مع احتياطي SVG تلقائي في حال لم يُرفع الملف بعد.
+
+تخطيط Hero متوازن: ترتيب بطاقات FOB / CIF و24/7 AI وGCC · EU · NA وQC Verified في شبكة مستقلة بجانب العنوان دون تزاحم.
+
+ربط نموذج RFQ الفعلي: إرسال بيانات النموذج عبر POST /api/rfq مع تعطيل الزر مؤقتاً أثناء الإرسال وعرض حالة واضحة.
+
+لوحة الإدارة #admin: الحفاظ على جلسة HttpOnly عبر /api/admin/session وجلب الطلبات المحمية من /api/admin/rfqs مع تعقيم المخرجات عبر escapeHtml.
+
+خطوة أخيرة قبل النشر
+ارفع logo-nileharvest.png إلى جذر المستودع (بجانب index.html)، ثم نفّذ Commit وRedeploy على بيئة Production.
+
 
 
 
@@ -2093,6 +2480,7 @@ Analyzing
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NileHarvest Global | تصدير الحاصلات الزراعية المصرية</title>
+  <link rel="icon" type="image/png" href="./logo-nileharvest.png" />
   <style>
     :root {
       --bg: #0f1714;
@@ -2102,7 +2490,6 @@ Analyzing
       --muted: #b7c7c0;
       --accent: #d4a437;
       --accent-2: #2d9c6b;
-      --danger: #d9534f;
       --border: rgba(255, 255, 255, 0.12);
     }
     * { box-sizing: border-box; }
@@ -2113,6 +2500,7 @@ Analyzing
       background: var(--bg);
       color: var(--text);
       line-height: 1.65;
+      overflow-x: hidden;
     }
     a { color: inherit; text-decoration: none; }
     .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
@@ -2122,7 +2510,7 @@ Analyzing
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(15, 23, 20, 0.9);
+      background: rgba(15, 23, 20, 0.94);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
@@ -2131,7 +2519,7 @@ Analyzing
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      padding: 14px 0;
+      padding: 12px 0;
       flex-wrap: wrap;
     }
     .brand {
@@ -2141,15 +2529,22 @@ Analyzing
       font-weight: 700;
       font-size: 1.05rem;
     }
-    .brand-badge {
-      width: 34px;
-      height: 34px;
+    .logo-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      padding: 3px 8px;
       border-radius: 10px;
-      display: grid;
-      place-items: center;
-      background: linear-gradient(135deg, var(--accent-2), var(--accent));
-      color: #0d1411;
-      font-weight: 800;
+      min-width: 44px;
+      height: 36px;
+      overflow: hidden;
+    }
+    .logo-pill img {
+      max-height: 30px;
+      width: auto;
+      display: block;
+      object-fit: contain;
     }
     .nav-links {
       display: flex;
@@ -2163,13 +2558,14 @@ Analyzing
 
     /* Hero */
     .hero {
-      padding: 64px 0 48px;
+      padding: 56px 0 46px;
       border-bottom: 1px solid var(--border);
-      background: radial-gradient(circle at top left, rgba(45, 156, 107, 0.18), transparent 55%);
+      background: radial-gradient(circle at top left, rgba(45, 156, 107, 0.2), transparent 55%);
+      overflow: hidden;
     }
     .hero-grid {
       display: grid;
-      grid-template-columns: 1.3fr 0.9fr;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
       gap: 28px;
       align-items: center;
     }
@@ -2184,8 +2580,12 @@ Analyzing
       font-weight: 600;
       margin-bottom: 14px;
     }
-    h1 { margin: 0 0 12px; font-size: clamp(1.8rem, 3.5vw, 2.8rem); line-height: 1.25; }
-    .hero p { margin: 0 0 22px; color: var(--muted); font-size: 1.05rem; }
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.7rem, 3.2vw, 2.55rem);
+      line-height: 1.25;
+    }
+    .hero p { margin: 0 0 22px; color: var(--muted); font-size: 1.02rem; }
     .actions { display: flex; gap: 12px; flex-wrap: wrap; }
     .btn {
       display: inline-flex;
@@ -2200,17 +2600,31 @@ Analyzing
     .btn-primary { background: var(--accent); color: #121815; }
     .btn-ghost { background: transparent; border-color: var(--border); color: var(--text); }
 
+    .hero-badges {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .badge-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .badge-card strong { display: block; color: var(--accent); font-size: 1.05rem; margin-bottom: 4px; }
+    .badge-card span { color: var(--muted); font-size: 0.9rem; }
+
     /* Sections & Cards */
-    section { padding: 52px 0; border-bottom: 1px solid var(--border); }
+    section { padding: 50px 0; border-bottom: 1px solid var(--border); }
     .section-head {
       display: flex;
       justify-content: space-between;
       align-items: end;
       gap: 16px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
       flex-wrap: wrap;
     }
-    .section-head h2 { margin: 0 0 4px; font-size: 1.55rem; }
+    .section-head h2 { margin: 0 0 4px; font-size: 1.5rem; }
     .section-head p { margin: 0; color: var(--muted); }
     .card {
       background: var(--surface);
@@ -2232,7 +2646,7 @@ Analyzing
 
     /* Forms */
     .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    input, select, textarea {
+    input, textarea {
       width: 100%;
       padding: 12px 14px;
       border-radius: 10px;
@@ -2251,6 +2665,7 @@ Analyzing
       font-weight: 700;
       cursor: pointer;
     }
+    .submit-btn:disabled { opacity: 0.65; cursor: not-allowed; }
     .status { margin-top: 12px; font-size: 0.95rem; color: var(--accent); min-height: 22px; }
     .status.error { color: #ff8a80; }
 
@@ -2279,7 +2694,7 @@ Analyzing
     footer { padding: 28px 0; color: var(--muted); font-size: 0.92rem; text-align: center; }
 
     @media (max-width: 860px) {
-      .hero-grid, .grid-3, .trust, .form-grid { grid-template-columns: 1fr; }
+      .hero-grid, .hero-badges, .grid-3, .trust, .form-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -2287,7 +2702,22 @@ Analyzing
   <header>
     <div class="container nav">
       <a class="brand" href="#top">
-        <span class="brand-badge">NH</span>
+        <span class="logo-pill">
+          <img
+            src="./logo-nileharvest.png"
+            alt="NileHarvest Global Logo"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"
+          />
+          <svg
+            style="display:none; width:24px; height:24px;"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path d="M4 17c4-2 8-2 16 0" stroke="#2d9c6b" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M12 4c4.5 1.5 6.5 5 5.5 9.5-4.5 0-8-2-9.5-6.5C7.5 5.5 9.5 4.5 12 4Z" fill="#d4a437"/>
+          </svg>
+        </span>
         <span>NileHarvest Global</span>
       </a>
       <nav class="nav-links" aria-label="التنقل الرئيسي">
@@ -2302,7 +2732,7 @@ Analyzing
     <section class="hero">
       <div class="container hero-grid">
         <div>
-          <span class="tag">FOB · CIF · GCC · EU · NA</span>
+          <span class="tag">تصدير مباشر من محطات التعبئة المصرية</span>
           <h1>حاصلات زراعية مصرية بمعايير تصدير دولية</h1>
           <p>توريد مباشر للمستوردين في الخليج وأوروبا وشمال أفريقيا مع توثيق فحص الجودة والشحن.</p>
           <div class="actions">
@@ -2310,14 +2740,22 @@ Analyzing
             <a class="btn btn-ghost" href="#admin">دخول لوحة الإدارة</a>
           </div>
         </div>
-        <div class="card">
-          <h3>ملخص الجاهزية التصديرية</h3>
-          <p class="card-sub">موالح، بطاطس، بصل، فراولة مجمدة، تمور، وخضروات طازجة.</p>
-          <div class="trust" style="grid-template-columns: 1fr; margin-top: 0;">
-            <div class="trust-box">
-              <strong>الالتزام التشغيلي</strong>
-              <span>متابعة فورية لطلبات RFQ وحماية بيانات الإدارة عبر جلسات خادم موقّعة.</span>
-            </div>
+        <div class="hero-badges">
+          <div class="badge-card">
+            <strong>FOB / CIF</strong>
+            <span>شروط شحن مرنة</span>
+          </div>
+          <div class="badge-card">
+            <strong>24/7 AI</strong>
+            <span>استقبال فوري للطلبات</span>
+          </div>
+          <div class="badge-card">
+            <strong>GCC · EU · NA</strong>
+            <span>أسواق تصدير رئيسية</span>
+          </div>
+          <div class="badge-card">
+            <strong>QC Verified</strong>
+            <span>فحص جودة وتبريد</span>
           </div>
         </div>
       </div>
@@ -2363,7 +2801,7 @@ Analyzing
             <input type="text" name="product" placeholder="الصنف المطلوب (مثال: برتقال فالنسيا)" required />
             <input type="text" name="incoterms" placeholder="نظام التسليم (FOB / CIF + الميناء)" required />
             <textarea name="notes" placeholder="الكمية المتوقعة، التغليف، أو أي ملاحظات فنية..." style="grid-column: 1 / -1;"></textarea>
-            <button class="submit-btn" type="submit" style="grid-column: 1 / -1;">إرسال طلب التسعير</button>
+            <button id="rfqSubmitBtn" class="submit-btn" type="submit" style="grid-column: 1 / -1;">إرسال طلب التسعير</button>
           </form>
           <div id="rfqStatus" class="status" role="status" aria-live="polite"></div>
         </div>
@@ -2432,7 +2870,7 @@ Analyzing
                 </thead>
                 <tbody id="rfqsTableBody">
                   <tr>
-                    <td colspan="5" style="text-align:center; color: var(--muted);">اضغط "تحديث الطلبات" بعد ربط مسار /api/admin/rfqs</td>
+                    <td colspan="5" style="text-align:center; color: var(--muted);">اضغط "تحديث الطلبات" لجلب البيانات من /api/admin/rfqs</td>
                   </tr>
                 </tbody>
               </table>
@@ -2449,12 +2887,43 @@ Analyzing
 
   <script>
     const rfqForm = document.getElementById("rfqForm");
+    const rfqSubmitBtn = document.getElementById("rfqSubmitBtn");
     const rfqStatus = document.getElementById("rfqStatus");
-    rfqForm?.addEventListener("submit", (e) => {
+    rfqForm?.addEventListener("submit", async (e) => {
       e.preventDefault();
       rfqStatus.classList.remove("error");
-      rfqStatus.textContent = "تم تسجيل الطلب محلياً في النموذج. اربطه بـ Webhook أو نقطة إرسال RFQ المعتمدة.";
-      rfqForm.reset();
+      rfqStatus.textContent = "جاري إرسال طلب التسعير...";
+      if (rfqSubmitBtn) rfqSubmitBtn.disabled = true;
+
+      const formData = new FormData(rfqForm);
+      const payload = {
+        company: String(formData.get("company") || "").trim(),
+        email: String(formData.get("email") || "").trim(),
+        product: String(formData.get("product") || "").trim(),
+        incoterms: String(formData.get("incoterms") || "").trim(),
+        notes: String(formData.get("notes") || "").trim(),
+      };
+
+      try {
+        const res = await fetch("/api/rfq", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.ok === false) {
+          rfqStatus.classList.add("error");
+          rfqStatus.textContent = data.error || "تعذر إرسال الطلب. تحقق من إعداد /api/rfq.";
+        } else {
+          rfqStatus.textContent = "تم إرسال طلب التسعير بنجاح وتسجيله.";
+          rfqForm.reset();
+        }
+      } catch {
+        rfqStatus.classList.add("error");
+        rfqStatus.textContent = "تعذر الاتصال بخادم إرسال الطلبات (/api/rfq).";
+      } finally {
+        if (rfqSubmitBtn) rfqSubmitBtn.disabled = false;
+      }
     });
 
     const adminForm = document.getElementById("adminLoginForm");
@@ -2510,7 +2979,7 @@ Analyzing
         const items = Array.isArray(data.items) ? data.items : [];
         if (!items.length) {
           rfqsTableBody.innerHTML = '<tr><td colspan="5" style="text-align:center; color: var(--muted);">لا توجد طلبات مسجلة حالياً.</td></tr>';
-          rfqsStatus.textContent = "";
+          rfqsStatus.textContent = data.note || "";
           return;
         }
 
@@ -2582,7 +3051,6 @@ Analyzing
       setAdminLoggedOut("تم تسجيل الخروج.");
     });
 
-    // فحص الجلسة الحالية عند تحميل الصفحة إن وجدت
     (async () => {
       try {
         const res = await fetch("/api/admin/session", {
